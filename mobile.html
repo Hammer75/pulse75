@@ -36,7 +36,10 @@
         h2 { font-size: 1.1rem; margin-top: 0; color: var(--primary); }
         label { display: block; margin-bottom: 5px; color: var(--text-muted); font-size: 0.9rem; }
         select, input { width: 100%; padding: 12px; margin-bottom: 12px; background-color: #2a2a2a; border: 1px solid var(--border); border-radius: 6px; color: white; font-size: 1rem; box-sizing: border-box; -webkit-appearance: none; appearance: none; background-image: url("data:image/svg+xml;utf8,<svg fill='%23aaaaaa' height='24' viewBox='0 0 24 24' width='24' xmlns='http://www.w3.org/2000/svg'><path d='M7 10l5 5 5-5z'/><path d='M0 0h24v24H0z' fill='none'/></svg>"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 35px; }
+        input[type="number"] { background-image: none; padding-right: 12px; }
         input[type="date"] { background-image: none; padding-right: 12px; color-scheme: dark; }
+        .ciezar-waga-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+        .ciezar-waga-row input { margin-bottom: 0; }
         button { background-color: var(--primary); color: white; border: none; padding: 12px; width: 100%; border-radius: 6px; font-size: 1rem; font-weight: bold; cursor: pointer; transition: background-color 0.2s ease, transform 0.1s ease; }
         button:active { opacity: 0.8; transform: scale(0.99); }
         .partia-row { display: flex; align-items: stretch; gap: 8px; margin-bottom: 12px; }
@@ -71,8 +74,8 @@
         .historia-exercise-title { font-size: 1rem; font-weight: 800; color: #ffffff; line-height: 1.25; }
         .historia-partia-badge { font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #2f3b2e; color: #8ce99a; border: 1px solid #3f573e; white-space: nowrap; }
         .historia-partia-badge.badge-warm { background: #3b3524; color: #ffd43b; border-color: #594e2c; }
-        .historia-partia-badge.badge-cardio { background: #223544; color: #66d9e8; border: 1px solid #32526b; }
-        .historia-partia-badge.badge-regen { background: #2f2a3d; color: #d0bfff; border: 1px solid #493f63; }
+        .historia-partia-badge.badge-cardio { background: #223544; color: #66d9e8; border-color: #32526b; }
+        .historia-partia-badge.badge-regen { background: #2f2a3d; color: #d0bfff; border-color: #493f63; }
         .historia-best-badge { font-size: 0.76rem; font-weight: 700; color: #dddddd; background: #1a1a1a; border: 1px solid #383838; border-radius: 6px; padding: 3px 8px; white-space: nowrap; flex-shrink: 0; }
         .historia-set-row { display: grid; grid-template-columns: 34px 1fr auto auto; align-items: center; gap: 8px; padding: 6px 2px; border-top: 1px solid #2e2e2e; font-size: 0.92rem; }
         .historia-set-row:first-of-type { border-top: none; padding-top: 2px; }
@@ -187,8 +190,16 @@
                                 <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
                             </select>
 
-                            <label id="label-ciezar">Ciężar (kg):</label>
-                            <input type="number" id="dziennik-ciezar" placeholder="np. 90" step="0.5" min="0" oninput="obliczWlocie()">
+                            <div class="ciezar-waga-row">
+                                <div>
+                                    <label id="label-ciezar" for="dziennik-ciezar">Ciężar (kg):</label>
+                                    <input type="number" id="dziennik-ciezar" placeholder="np. 90" step="0.5" min="0" oninput="obliczWlocie()">
+                                </div>
+                                <div>
+                                    <label id="label-waga-ciala" for="dziennik-waga-ciala">Waga ciała (kg):</label>
+                                    <input type="number" id="dziennik-waga-ciala" placeholder="np. 89" step="0.1" min="20" max="350" oninput="zmienionoWageCialaWlocie()" onchange="zapiszWageCialaDoSupabase()">
+                                </div>
+                            </div>
 
                             <label id="label-powt">Powtórzenia:</label>
                             <div id="kontener-powt">
@@ -348,6 +359,7 @@
                         • <b>Wybierz Ćwiczenie:</b> Lista konkretnych ćwiczeń przypisanych do wybranej kategorii. Zmiana ćwiczenia automatycznie podpowiada ostatnio użyte wartości z historii.<br>
                         • <b>Numer Serii:</b> Określa, którą z kolei serię danego ćwiczenia właśnie wykonujesz (w zakresie od 1 do 6).<br>
                         • <b>Ciężar (kg) / Czas (min):</b> Nałożony ciężar roboczy z dokładnością do 0.5 kg lub czas trwania wysiłku w minutach (dla jednostek cardio). Pole to automatycznie uzupełnia się ostatnim ciężarem (lub dystansem) zapisanym dla tego ćwiczenia w historii.<br>
+                        • <b>Waga ciała (kg):</b> Twoja aktualna masa ciała synchronizowana z bazą danych. Przy ćwiczeniach z masą własnego ciała (np. pompki, dipy, podciąganie) obliczenia tonażu i 1RM automatycznie sumują wagę ciała oraz wpisane dodatkowe obciążenie.<br>
                         • <b>Powtórzenia / Dystans (km):</b> Liczba powtórzeń wybierana z listy od 1 do 12 (domyślnie ustawiona na 8 lub podpowiadająca ostatni wynik) lub pokonany dystans w kilometrach (dla cardio).<br>
                         • <b>Zapas sił w serii (RIR):</b> Rate in Reserve – opcjonalny zapas powtórzeń do technicznego upadku mięśniowego (od RIR 0 do RIR 4+).<br>
                         • <b>Live-Calc:</b> Inteligentny kalkulator w czasie rzeczywistym, który automatycznie wylicza tonaż oraz szacowany maksymalny wynik (1RM według wzoru Epleya) jeszcze przed zatwierdzeniem zapisu.<br>
@@ -388,6 +400,7 @@
         let pozostalyCzasSekundy = 0;
         let flagaPrzejsciaPoOsiagnieciuCelu = false;
         let cacheCelowSupabase = {}; // Pamięć podręczna celów z tabeli 'cele'
+        const DOMYSLNA_WAGA_CIALA_KG = 89;
 
         window.addEventListener('keydown', (e) => {
             if (e.key === 'F5' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'r')) {
@@ -423,6 +436,7 @@
             if (elHidden) elHidden.value = isoData;
             if (elDisp) elDisp.textContent = sformatowanaData;
 
+            ustawPoleWagiCiala(pobierzAktualnaWageCialaKg());
             inicjalizujSelectHistorii();
             inicjalizujPoZalogowaniu();
         });
@@ -430,6 +444,7 @@
         document.addEventListener('visibilitychange', async () => {
             if (document.visibilityState === 'visible' && zalogowanyUzytkownik && zalogowanyUzytkownik.id) {
                 try {
+                    await pobierzWageCialaZSupabase();
                     const { data: serverTreningi, error } = await supabaseClient
                         .from('treningi')
                         .select('*')
@@ -463,6 +478,7 @@
                 let val = localStorage.getItem(realKey);
                 if (val !== null) {
                     let parsed = JSON.parse(val);
+                    if (typeof domyslnaWartosc === 'number' && typeof parsed === 'number' && !Number.isNaN(parsed)) return parsed;
                     if (typeof domyslnaWartosc === 'boolean' && typeof parsed === 'boolean') return parsed;
                     if (Array.isArray(domyslnaWartosc) && Array.isArray(parsed)) return parsed;
                     if (!Array.isArray(domyslnaWartosc) && typeof domyslnaWartosc === 'object' && parsed !== null && typeof parsed === 'object') return parsed;
@@ -472,6 +488,7 @@
                 let globalVal = localStorage.getItem(`ironmetric_${klucz}`) || localStorage.getItem(`pulse75_${klucz}`);
                 if (globalVal !== null) {
                     let parsed = JSON.parse(globalVal);
+                    if (typeof domyslnaWartosc === 'number' && typeof parsed === 'number' && !Number.isNaN(parsed)) return parsed;
                     if (typeof domyslnaWartosc === 'boolean' && typeof parsed === 'boolean') return parsed;
                     if (Array.isArray(domyslnaWartosc) && Array.isArray(parsed)) return parsed;
                     if (!Array.isArray(domyslnaWartosc) && typeof domyslnaWartosc === 'object' && parsed !== null && typeof parsed === 'object') return parsed;
@@ -489,6 +506,159 @@
                 let realKey = pobierzKluczStorage(klucz);
                 localStorage.setItem(realKey, JSON.stringify(dane));
             } catch (e) {}
+        }
+
+        function pobierzAktualnaWageCialaKg() {
+            const inputWaga = document.getElementById('dziennik-waga-ciala');
+            if (inputWaga && inputWaga.value !== '') {
+                const wInput = parseFloat(inputWaga.value);
+                if (!Number.isNaN(wInput) && wInput > 0) return wInput;
+            }
+            if (zalogowanyUzytkownik && zalogowanyUzytkownik.waga_kg !== undefined && zalogowanyUzytkownik.waga_kg !== null) {
+                const wUser = parseFloat(zalogowanyUzytkownik.waga_kg);
+                if (!Number.isNaN(wUser) && wUser > 0) return wUser;
+            }
+            const zapisana = parseFloat(bezpiecznyOdczytStorage('waga_ciala_kg', DOMYSLNA_WAGA_CIALA_KG));
+            if (!Number.isNaN(zapisana) && zapisana > 0) return zapisana;
+            return DOMYSLNA_WAGA_CIALA_KG;
+        }
+
+        function ustawPoleWagiCiala(wagaKg) {
+            const w = parseFloat(wagaKg);
+            const poprawnaWaga = (!Number.isNaN(w) && w > 0) ? Math.round(w * 10) / 10 : DOMYSLNA_WAGA_CIALA_KG;
+            const inputWaga = document.getElementById('dziennik-waga-ciala');
+            if (inputWaga) inputWaga.value = poprawnaWaga;
+            bezpiecznyZapisStorage('waga_ciala_kg', poprawnaWaga);
+            if (zalogowanyUzytkownik) {
+                zalogowanyUzytkownik.waga_kg = poprawnaWaga;
+                try {
+                    if (localStorage.getItem('pulse75_user')) {
+                        localStorage.setItem('pulse75_user', JSON.stringify(zalogowanyUzytkownik));
+                    }
+                    if (localStorage.getItem('ironmetric_user')) {
+                        localStorage.setItem('ironmetric_user', JSON.stringify(zalogowanyUzytkownik));
+                    }
+                } catch (e) {}
+            }
+        }
+
+        async function pobierzWageCialaZSupabase() {
+            let lokalnaWaga = pobierzAktualnaWageCialaKg();
+            ustawPoleWagiCiala(lokalnaWaga);
+
+            if (!zalogowanyUzytkownik || !zalogowanyUzytkownik.id) return lokalnaWaga;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('profiles')
+                    .select('waga_kg')
+                    .eq('id', String(zalogowanyUzytkownik.id))
+                    .maybeSingle();
+
+                if (!error && data && data.waga_kg !== undefined && data.waga_kg !== null) {
+                    const wChmura = parseFloat(data.waga_kg);
+                    if (!Number.isNaN(wChmura) && wChmura > 0) {
+                        ustawPoleWagiCiala(wChmura);
+                        obliczWlocie();
+                        zaladujHistorieDnia();
+                        return wChmura;
+                    }
+                }
+            } catch (e) {}
+            return lokalnaWaga;
+        }
+
+        function zmienionoWageCialaWlocie() {
+            const inputWaga = document.getElementById('dziennik-waga-ciala');
+            if (!inputWaga) return;
+            const w = parseFloat(inputWaga.value);
+            if (!Number.isNaN(w) && w > 0) {
+                bezpiecznyZapisStorage('waga_ciala_kg', Math.round(w * 10) / 10);
+                if (zalogowanyUzytkownik) zalogowanyUzytkownik.waga_kg = Math.round(w * 10) / 10;
+            }
+            obliczWlocie();
+        }
+
+        async function zapiszWageCialaDoSupabase() {
+            const inputWaga = document.getElementById('dziennik-waga-ciala');
+            if (!inputWaga) return;
+            let w = parseFloat(inputWaga.value);
+            if (Number.isNaN(w) || w < 20 || w > 350) {
+                w = pobierzAktualnaWageCialaKg();
+            }
+            w = Math.round(w * 10) / 10;
+            ustawPoleWagiCiala(w);
+            obliczWlocie();
+            zaladujHistorieDnia();
+            if (document.getElementById('subtab-historia')?.classList.contains('active')) {
+                zaladujAnalize();
+            }
+
+            if (!zalogowanyUzytkownik || !zalogowanyUzytkownik.id) return;
+            try {
+                const { error } = await supabaseClient
+                    .from('profiles')
+                    .update({ waga_kg: w })
+                    .eq('id', String(zalogowanyUzytkownik.id));
+                if (!error) {
+                    showNotification(`✅ Waga ciała (${w} kg) zapisana`);
+                }
+            } catch (e) {}
+        }
+
+        function czyCwiczenieMasowegoCiala(partia, nazwaCwiczenia = '') {
+            const p = String(partia || '').trim().toLowerCase();
+            if (p === 'cardio' || p === 'regeneracja') return false;
+
+            const nazwa = String(nazwaCwiczenia || '').trim().toLowerCase();
+            if (!nazwa) return false;
+
+            const wykluczenia = ['maszyn', 'wyciąg', 'wyciag', 'sztang', 'hantl'];
+            if (wykluczenia.some(w => nazwa.includes(w)) && !nazwa.includes('w zwisie')) {
+                return false;
+            }
+
+            const slowaKluczowe = [
+                'podciąganie', 'podciaganie',
+                'pompki',
+                'dipy',
+                'wznosy kolan',
+                'wznosy prostych nóg', 'wznosy prostych nog',
+                'deska', 'plank',
+                'kółko', 'kolko', 'ab roller',
+                'spięcia', 'spiecia', 'crunches'
+            ];
+
+            return slowaKluczowe.some(k => nazwa.includes(k));
+        }
+
+        function obliczCiezarRoboczyKg(partia, nazwaCwiczenia, wpisanyCiezar, wagaCialaOverride = null) {
+            const bazowyCiezar = parseFloat(wpisanyCiezar) || 0;
+            if (!czyCwiczenieMasowegoCiala(partia, nazwaCwiczenia)) {
+                return bazowyCiezar;
+            }
+            const wagaCiala = wagaCialaOverride !== null
+                ? (parseFloat(wagaCialaOverride) || 0)
+                : pobierzAktualnaWageCialaKg();
+
+            return Math.round((wagaCiala + bazowyCiezar) * 100) / 100;
+        }
+
+        function obliczMetrykiSerii(partia, nazwaCwiczenia, wpisanyCiezar, powtorzenia, wagaCialaOverride = null) {
+            const powt = parseInt(powtorzenia, 10) || 0;
+            const ciezarRoboczy = obliczCiezarRoboczyKg(partia, nazwaCwiczenia, wpisanyCiezar, wagaCialaOverride);
+            const tonaz = Math.round(ciezarRoboczy * powt * 10) / 10;
+            const onerm = powt > 0
+                ? Math.round(ciezarRoboczy * (1 + powt / 30) * 10) / 10
+                : 0;
+
+            return {
+                ciezarWpisanego: parseFloat(wpisanyCiezar) || 0,
+                ciezarRoboczy,
+                powt,
+                tonaz,
+                onerm,
+                czyMasoweCiala: czyCwiczenieMasowegoCiala(partia, nazwaCwiczenia)
+            };
         }
 
         function aktualizujStanKonta(user) {
@@ -811,9 +981,8 @@
 
             let lacznyTonaz = 0;
             wpisySila.forEach(w => {
-                let c = parseFloat(w.ciezar) || 0;
-                let p = parseInt(w.powt, 10) || 0;
-                lacznyTonaz += c * p;
+                let metryki = obliczMetrykiSerii(w.partia, w.cwiczenie, w.ciezar, w.powt);
+                lacznyTonaz += metryki.tonaz;
             });
             let tonazZaokraglony = Math.round(lacznyTonaz * 10) / 10;
 
@@ -860,24 +1029,28 @@
                 let seriePosortowane = [...grupa.serie].sort((a, b) => (Number(a.seria) || 0) - (Number(b.seria) || 0));
                 let max1rm = 0;
                 seriePosortowane.forEach(s => {
-                    let c = parseFloat(s.ciezar) || 0;
-                    let p = parseInt(s.powt, 10) || 0;
-                    let wyliczone1rm = parseFloat(s.onerm);
-                    if (!wyliczone1rm && wyliczone1rm !== 0) {
-                        wyliczone1rm = p > 0 ? Math.round(c * (1 + p / 30) * 10) / 10 : 0;
+                    let metryki = obliczMetrykiSerii(grupa.partia, grupa.nazwa, s.ciezar, s.powt);
+                    let wyliczone1rm = metryki.onerm;
+                    if (!wyliczone1rm && parseFloat(s.onerm) > 0) {
+                        wyliczone1rm = parseFloat(s.onerm);
                     }
                     if (wyliczone1rm > max1rm) max1rm = wyliczone1rm;
                 });
 
                 let wierszeSeriiHtml = seriePosortowane.map((s, idx) => {
                     let nrSerii = s.seria || (idx + 1);
-                    let ciezar = s.ciezar || 0;
+                    let metryki = obliczMetrykiSerii(grupa.partia, grupa.nazwa, s.ciezar, s.powt);
+                    let ciezarText = metryki.czyMasoweCiala
+                        ? (metryki.ciezarWpisanego > 0
+                            ? `${metryki.ciezarRoboczy} kg (MC + ${metryki.ciezarWpisanego})`
+                            : `${metryki.ciezarRoboczy} kg (MC)`)
+                        : `${metryki.ciezarWpisanego} kg`;
                     let powt = s.powt || 0;
                     let rirText = (s.rir !== undefined && s.rir !== null && s.rir !== '') ? `RIR ${escapeHtmlHistorii(s.rir)}` : '';
                     return `
                         <div class="historia-set-row">
                             <span class="historia-set-num">S${escapeHtmlHistorii(nrSerii)}</span>
-                            <span class="historia-set-main">${escapeHtmlHistorii(ciezar)} kg</span>
+                            <span class="historia-set-main">${escapeHtmlHistorii(ciezarText)}</span>
                             <span class="historia-set-reps">x ${escapeHtmlHistorii(powt)}</span>
                             <span class="historia-set-rir">${rirText}</span>
                         </div>
@@ -962,6 +1135,7 @@
         }
 
         async function inicjalizujPoZalogowaniu() {
+            await pobierzWageCialaZSupabase();
             bazyCwiczen = await pobierzBazeCwiczenZChmury();
             inicjalizujCeleDlaNowegoUzytkownika();
             await pobierzCeleZSupabase();
@@ -1141,7 +1315,7 @@
                     if (dystansInput) dystansInput.value = ostatniWpis.ciezar || '';
                     if (czasInput) czasInput.value = ostatniWpis.powt || '';
                 } else if (partia !== 'Regeneracja') {
-                    if (ciezarInput) ciezarInput.value = ostatniWpis.ciezar || '';
+                    if (ciezarInput) ciezarInput.value = ostatniWpis.ciezar !== undefined && ostatniWpis.ciezar !== null ? ostatniWpis.ciezar : '';
                     if (powtSelect) powtSelect.value = ostatniWpis.powt || 8;
                 }
             } else {
@@ -1274,7 +1448,9 @@
             let historia = bezpiecznyOdczytStorage('historia_treningow', []);
             if (!Array.isArray(historia)) historia = [];
             let wpisyCwiczenia = historia.filter(w => w && w.cwiczenie === celCwiczenie);
-            let aktualnaWartosc = celKat === 'Cardio' ? (wpisyCwiczenia.length > 0 ? Math.max(...wpisyCwiczenia.map(w => w.ciezar || 0)) : 0) : (wpisyCwiczenia.length > 0 ? Math.max(...wpisyCwiczenia.map(w => w.onerm || 0)) : 0);
+            let aktualnaWartosc = celKat === 'Cardio'
+                ? (wpisyCwiczenia.length > 0 ? Math.max(...wpisyCwiczenia.map(w => w.ciezar || 0)) : 0)
+                : (wpisyCwiczenia.length > 0 ? Math.max(...wpisyCwiczenia.map(w => obliczMetrykiSerii(celKat, celCwiczenie, w.ciezar, w.powt).onerm || w.onerm || 0)) : 0);
 
             if (docelowaWartosc <= 0) { fill.style.width = '0%'; text.textContent = '0%'; return; }
             let procent = Math.min(Math.floor((aktualnaWartosc / docelowaWartosc) * 100), 100);
@@ -1286,10 +1462,18 @@
         }
 
         function obliczWlocie() {
+            let partia = document.getElementById('dziennik-partia')?.value || '';
+            let cwiczenie = document.getElementById('dziennik-cwiczenie')?.value || '';
             let c = parseFloat(document.getElementById('dziennik-ciezar')?.value) || 0;
             let p = parseInt(document.getElementById('dziennik-powt')?.value) || 0;
+            let metryki = obliczMetrykiSerii(partia, cwiczenie, c, p);
             let lc = document.getElementById('live-calc');
-            if(lc) lc.innerHTML = `Tonaż: <b>${c*p} kg</b> | Szacowane 1RM (Epley): <b>${p > 0 ? Math.round(c * (1 + p / 30) * 10) / 10 : 0} kg</b>`;
+            if(lc) {
+                let infoMasaCiala = metryki.czyMasoweCiala
+                    ? ` <span style="color: var(--text-muted); font-size: 0.82rem;">(obciążenie: ${metryki.ciezarRoboczy} kg)</span>`
+                    : '';
+                lc.innerHTML = `Tonaż: <b>${metryki.tonaz} kg</b> | Szacowane 1RM (Epley): <b>${metryki.onerm} kg</b>${infoMasaCiala}`;
+            }
         }
 
         function zmienZakladke(nazwa, el) {
@@ -1565,7 +1749,11 @@
                 if (czyCardio) {
                     tabelaEl.innerHTML += `<tr><td>${w.data ? w.data.substring(0, 10) : ''}</td><td>${w.ciezar || 0} km</td><td>${w.powt || 0} min</td></tr>`;
                 } else {
-                    tabelaEl.innerHTML += `<tr><td>${w.data ? w.data.substring(0, 10) : ''}</td><td>${w.seria || 1}</td><td>${w.ciezar} kg</td><td>${w.powt}</td><td><b>${w.onerm || 0} kg</b></td></tr>`;
+                    let metryki = obliczMetrykiSerii(wybranaPartia, wybraneCwiczenie, w.ciezar, w.powt);
+                    let ciezarKomorka = metryki.czyMasoweCiala
+                        ? (metryki.ciezarWpisanego > 0 ? `${metryki.ciezarRoboczy} kg (MC+${metryki.ciezarWpisanego})` : `${metryki.ciezarRoboczy} kg (MC)`)
+                        : `${metryki.ciezarWpisanego} kg`;
+                    tabelaEl.innerHTML += `<tr><td>${w.data ? w.data.substring(0, 10) : ''}</td><td>${w.seria || 1}</td><td>${ciezarKomorka}</td><td>${w.powt}</td><td><b>${metryki.onerm || 0} kg</b></td></tr>`;
                 }
             });
         }
@@ -1896,7 +2084,8 @@
             } else {
                 let ciezar = parseFloat(document.getElementById('dziennik-ciezar')?.value) || 0;
                 let powt = parseInt(document.getElementById('dziennik-powt')?.value) || 0;
-                let onerm = Math.round(ciezar * (1 + powt / 30) * 10) / 10;
+                let metryki = obliczMetrykiSerii(partia, cwiczenie, ciezar, powt);
+                let onerm = metryki.onerm;
                 seriaWpisu = parseInt(document.getElementById('dziennik-seria')?.value) || 1;
                 wpis.seria = seriaWpisu;
                 wpis.ciezar = ciezar; wpis.powt = powt; wpis.onerm = onerm;
