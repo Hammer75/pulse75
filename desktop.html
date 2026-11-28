@@ -274,7 +274,7 @@
                             <select id="dziennik-cwiczenie" onchange="zmienionoCwiczenieDziennika()"></select>
 
                             <div id="kontener-pola-silowe">
-                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px;">
                                     <div>
                                         <label>Numer Serii:</label>
                                         <select id="dziennik-seria">
@@ -284,6 +284,10 @@
                                     <div>
                                         <label id="label-ciezar">Ciężar (kg):</label>
                                         <input type="number" id="dziennik-ciezar" placeholder="np. 90" step="0.5" min="0" oninput="obliczWlocie()">
+                                    </div>
+                                    <div>
+                                        <label for="dziennik-waga-ciala">Waga ciała (kg):</label>
+                                        <input type="number" id="dziennik-waga-ciala" placeholder="np. 89" step="0.1" min="20" max="350" onchange="zapiszWageCialaSupabase()" oninput="aktualizujEtykieteWagiAnaliza()">
                                     </div>
                                 </div>
 
@@ -391,7 +395,7 @@
                     </div>
 
                     <div style="margin-top: 25px; border-top: 1px solid var(--border); padding-top: 20px;">
-                        <h3 style="color: var(--primary); font-size: 1.1rem; margin-bottom: 10px;">🏆 Wskaźniki Siły Względnej (Masa ciała: 89 kg)</h3>
+                        <h3 id="naglowek-sila-wzgledna" style="color: var(--primary); font-size: 1.1rem; margin-bottom: 10px;">🏆 Wskaźniki Siły Względnej (Masa ciała: 89 kg)</h3>
                         <div class="result-box" id="raport-sila-wzgledna">Brak danych dla siły względnej.</div>
                     </div>
 
@@ -527,7 +531,7 @@
         let demoCele = {};
         let pozostaleDniSubskrypcji = null;
         let wybranyPlanSubskrypcji = '12m';
-        const MASA_CIALA_KG = 89;
+        let aktualnaMasaCialaKg = 89;
         const CREATE_CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout`;
 
         document.addEventListener('DOMContentLoaded', () => {
@@ -694,6 +698,7 @@
             if (document.visibilityState === 'visible' && zalogowanyUzytkownik && zalogowanyUzytkownik.id) {
                 await odswiezStanSubskrypcjiPoPowrocie();
                 if (isDemoMode) return;
+                await pobierzWageCialaZSupabase();
                 try {
                     const { data: serverTreningi, error } = await supabaseClient
                         .from('treningi')
@@ -741,6 +746,84 @@
                 return true;
             } catch (e) {
                 return false;
+            }
+        }
+
+        function pobierzAktualnaWageCiala() {
+            const input = document.getElementById('dziennik-waga-ciala');
+            const val = input ? parseFloat(input.value) : NaN;
+            if (!Number.isNaN(val) && val > 0) {
+                aktualnaMasaCialaKg = Math.round(val * 10) / 10;
+            }
+            return aktualnaMasaCialaKg;
+        }
+
+        function aktualizujEtykieteWagiAnaliza() {
+            const waga = pobierzAktualnaWageCiala();
+            const h3 = document.getElementById('naglowek-sila-wzgledna');
+            if (h3) {
+                h3.textContent = `🏆 Wskaźniki Siły Względnej (Masa ciała: ${waga} kg)`;
+            }
+        }
+
+        async function pobierzWageCialaZSupabase() {
+            const input = document.getElementById('dziennik-waga-ciala');
+            const zapisanaLokalnie = parseFloat(bezpiecznyOdczytStorage('waga_ciala_kg', ''));
+            if (!Number.isNaN(zapisanaLokalnie) && zapisanaLokalnie > 0) {
+                aktualnaMasaCialaKg = Math.round(zapisanaLokalnie * 10) / 10;
+            }
+            if (input) input.value = aktualnaMasaCialaKg;
+            aktualizujEtykieteWagiAnaliza();
+
+            if (isDemoMode || !zalogowanyUzytkownik || !zalogowanyUzytkownik.id) return;
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('profiles')
+                    .select('waga_kg')
+                    .eq('id', zalogowanyUzytkownik.id)
+                    .maybeSingle();
+
+                if (!error && data && data.waga_kg !== null && data.waga_kg !== undefined) {
+                    const wagaDb = parseFloat(data.waga_kg);
+                    if (!Number.isNaN(wagaDb) && wagaDb > 0) {
+                        aktualnaMasaCialaKg = Math.round(wagaDb * 10) / 10;
+                        bezpiecznyZapisStorage('waga_ciala_kg', String(aktualnaMasaCialaKg));
+                        if (input) input.value = aktualnaMasaCialaKg;
+                        aktualizujEtykieteWagiAnaliza();
+                    }
+                }
+            } catch (e) {}
+        }
+
+        async function zapiszWageCialaSupabase(cicho = false) {
+            const input = document.getElementById('dziennik-waga-ciala');
+            if (!input) return;
+            const waga = parseFloat(input.value);
+            if (Number.isNaN(waga) || waga < 20 || waga > 350) return;
+
+            aktualnaMasaCialaKg = Math.round(waga * 10) / 10;
+            input.value = aktualnaMasaCialaKg;
+            aktualizujEtykieteWagiAnaliza();
+
+            if (isDemoMode) {
+                if (!cicho) showNotification(`⚖️ Zaktualizowano wagę ciała: ${aktualnaMasaCialaKg} kg (tryb DEMO)`);
+                return;
+            }
+
+            bezpiecznyZapisStorage('waga_ciala_kg', String(aktualnaMasaCialaKg));
+
+            if (zalogowanyUzytkownik && zalogowanyUzytkownik.id) {
+                try {
+                    const { error } = await supabaseClient
+                        .from('profiles')
+                        .update({ waga_kg: aktualnaMasaCialaKg })
+                        .eq('id', zalogowanyUzytkownik.id);
+
+                    if (!error && !cicho) {
+                        showNotification(`⚖️ Zapisano wagę ciała: ${aktualnaMasaCialaKg} kg`);
+                    }
+                } catch (e) {}
             }
         }
 
@@ -1288,6 +1371,7 @@
 
             if (isDemoMode) {
                 zaladujDaneDemoDoPamieci();
+                await pobierzWageCialaZSupabase();
                 bazyCwiczen = await pobierzBazeCwiczenZChmury();
                 inicjalizujKategorie();
                 zainicjalizujDatyAnalizy();
@@ -1296,6 +1380,7 @@
                 return;
             }
 
+            await pobierzWageCialaZSupabase();
             bazyCwiczen = await pobierzBazeCwiczenZChmury();
             await pobierzCeleZSupabase();
             inicjalizujKategorie();
@@ -1864,8 +1949,8 @@
                 const max1RMCwiczenia = wpisyCwiczenia.length > 0 && partia !== 'Cardio'
                     ? Math.max(...wpisyCwiczenia.map(w => parseFloat(w.onerm) || ((parseFloat(w.ciezar) || 0) * (1 + (parseInt(w.powt) || 0) / 30))))
                     : 0;
-                const wsgCw = (max1RMCwiczenia / MASA_CIALA_KG).toFixed(2);
-                const wsgMax = (max1RMCalosc / MASA_CIALA_KG).toFixed(2);
+                const wsgCw = (max1RMCwiczenia / pobierzAktualnaWageCiala()).toFixed(2);
+                const wsgMax = (max1RMCalosc / pobierzAktualnaWageCiala()).toFixed(2);
                 silaWzgEl.innerHTML = `Dla wybranego ćwiczenia (<b>${wybraneCwiczenie}</b>): <b>${wsgCw}x</b> masy ciała | Najwyższy wskaźnik w okresie: <b>${wsgMax}x</b> masy ciała.`;
             }
 
@@ -1999,7 +2084,7 @@
                 const ostatni = estList[estList.length - 1];
                 const pierwszy = estList[0];
                 const zmiana = Math.round((ostatni.val - pierwszy.val) * 10) / 10;
-                const wsg = (max1RM / MASA_CIALA_KG).toFixed(2);
+                const wsg = (max1RM / pobierzAktualnaWageCiala()).toFixed(2);
                 const celWartosc = parseFloat((isDemoMode ? demoCele : cacheCelowSupabase)[wybraneCwiczenie]) || 0;
                 const infoCel = celWartosc > 0
                     ? `Ustawiony cel 1RM: <b>${celWartosc} kg</b> (osiągnięto <b>${Math.min(100, Math.round((max1RM / celWartosc) * 100))}%</b>, brakuje <b>${Math.max(0, Math.round((celWartosc - max1RM) * 10) / 10)} kg</b>).`
@@ -2007,7 +2092,7 @@
 
                 sekcjaCwiczeniaHtml = `
                     <ul class="report-list">
-                        <li>Zarejestrowane serie: <b>${wpisyWybranego.length}</b> | Szczytowe 1RM: <b>${(Math.round(max1RM * 10) / 10)} kg</b> (<b>${wsg}x</b> masy ciała ${MASA_CIALA_KG} kg).</li>
+                        <li>Zarejestrowane serie: <b>${wpisyWybranego.length}</b> | Szczytowe 1RM: <b>${(Math.round(max1RM * 10) / 10)} kg</b> (<b>${wsg}x</b> masy ciała ${pobierzAktualnaWageCiala()} kg).</li>
                         <li>Ostatnia seria: <b>${ostatni.ciezar} kg × ${ostatni.powt}</b> (szac. 1RM <b>${(Math.round(ostatni.val * 10) / 10)} kg</b>) | Zmiana od pierwszego wpisu w okresie: <b>${zmiana >= 0 ? '+' : ''}${zmiana} kg</b>.</li>
                         <li>${infoCel}</li>
                     </ul>
@@ -2422,6 +2507,8 @@
                 wpis.ciezar = c; wpis.powt = p; wpis.onerm = Math.round(c * (1 + p / 30) * 10) / 10;
                 wpis.rir = document.getElementById('dziennik-rir').value || null;
             }
+
+            await zapiszWageCialaSupabase(true);
 
             if (isDemoMode) {
                 demoHistoria.unshift(wpis);
