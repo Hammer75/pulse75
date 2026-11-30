@@ -524,6 +524,15 @@
 
     <script>
         let zalogowanyUzytkownik = null;
+
+        function esc(tekst) {
+            return String(tekst ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
         let isDemoMode = false;
         let isAccordionOpen = false;
         let cacheCelowSupabase = {};
@@ -534,15 +543,20 @@
         let aktualnaMasaCialaKg = 89;
         const CREATE_CHECKOUT_URL = `${SUPABASE_URL}/functions/v1/create-checkout`;
 
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             inicjalizujPrzyciskSubskrypcji();
 
-            let saved = localStorage.getItem('pulse75_user') || localStorage.getItem('ironmetric_user');
-            if (!saved) {
+            let sesja = null;
+            try {
+                const { data: sesjaData } = await supabaseClient.auth.getSession();
+                sesja = sesjaData && sesjaData.session;
+            } catch (e) {}
+            if (!sesja) {
                 window.location.href = 'index.html';
                 return;
             }
-            zalogowanyUzytkownik = JSON.parse(saved);
+            zalogowanyUzytkownik = { id: sesja.user.id, username: (sesja.user.user_metadata && sesja.user.user_metadata.username) || String(sesja.user.email || '').split('@')[0] };
+            supabaseClient.auth.onAuthStateChange((zdarzenie) => { if (zdarzenie === 'SIGNED_OUT') { window.location.href = 'index.html'; } });
             aktualizujStanKonta(zalogowanyUzytkownik, false);
 
             const teraz = new Date();
@@ -605,9 +619,9 @@
 
             if (statusBox) {
                 if (!isDemoMode && pozostaleDniSubskrypcji !== null) {
-                    statusBox.innerHTML = `🟢 <b>Subskrypcja aktywna</b> na koncie <b>${nick}</b> – pozostało <b>${pozostaleDniSubskrypcji} ${pozostaleDniSubskrypcji === 1 ? 'dzień' : 'dni'}</b> dostępu desktopowego. Możesz przedłużyć ważność z wyprzedzeniem.`;
+                    statusBox.innerHTML = `🟢 <b>Subskrypcja aktywna</b> na koncie <b>${esc(nick)}</b> – pozostało <b>${pozostaleDniSubskrypcji} ${pozostaleDniSubskrypcji === 1 ? 'dzień' : 'dni'}</b> dostępu desktopowego. Możesz przedłużyć ważność z wyprzedzeniem.`;
                 } else {
-                    statusBox.innerHTML = `🟠 <b>Tryb DEMO</b> (konto <b>${nick}</b> nie ma obecnie aktywnego pakietu desktopowego). Po opłaceniu przez BLIK dostęp aktywuje się automatycznie.`;
+                    statusBox.innerHTML = `🟠 <b>Tryb DEMO</b> (konto <b>${esc(nick)}</b> nie ma obecnie aktywnego pakietu desktopowego). Po opłaceniu przez BLIK dostęp aktywuje się automatycznie.`;
                 }
             }
 
@@ -653,7 +667,7 @@
                     headers: {
                         'Content-Type': 'application/json',
                         'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
+                        'Authorization': `Bearer ${(await supabaseClient.auth.getSession()).data.session?.access_token || SUPABASE_ANON_KEY}`
                     },
                     body: JSON.stringify({
                         userId: String(zalogowanyUzytkownik.id),
@@ -904,8 +918,9 @@
             const komunikat = isDemoMode
                 ? 'Działasz w trybie DEMO (konto nadal zalogowane do wersji mobilnej). Czy chcesz się wylogować?'
                 : 'Czy na pewno chcesz się wylogować?';
-            showConfirmModal(komunikat, (potwierdzono) => {
+            showConfirmModal(komunikat, async (potwierdzono) => {
                 if (potwierdzono) {
+                    try { await supabaseClient.auth.signOut(); } catch (e) {}
                     localStorage.removeItem('pulse75_user');
                     localStorage.removeItem('ironmetric_user');
                     window.location.href = 'index.html';
@@ -1140,11 +1155,11 @@
                 let idx = item.index;
                 let opis = '';
                 if (w.partia === 'Cardio') {
-                    opis = `🏃 <b>${w.cwiczenie}</b>: ${w.ciezar || 0} km w ${w.powt || 0} min`;
+                    opis = `🏃 <b>${esc(w.cwiczenie)}</b>: ${w.ciezar || 0} km w ${w.powt || 0} min`;
                 } else if (w.partia === 'Regeneracja') {
-                    opis = `🔋 <b>${w.cwiczenie}</b>`;
+                    opis = `🔋 <b>${esc(w.cwiczenie)}</b>`;
                 } else {
-                    opis = `💪 [<b>${w.partia}</b>] ${w.cwiczenie} (Seria ${w.seria || 1}) — ${w.ciezar || 0} kg x ${w.powt || 0} ${w.rir ? `(RIR ${w.rir})` : ''} [1RM: ${w.onerm || 0}kg]`;
+                    opis = `💪 [<b>${esc(w.partia)}</b>] ${esc(w.cwiczenie)} (Seria ${w.seria || 1}) — ${w.ciezar || 0} kg x ${w.powt || 0} ${w.rir ? `(RIR ${esc(w.rir)})` : ''} [1RM: ${w.onerm || 0}kg]`;
                 }
 
                 html += `
@@ -1201,7 +1216,7 @@
             
             let katOptions = '';
             Object.keys(bazyCwiczen).forEach(kat => {
-                katOptions += `<option value="${kat}" ${w.partia === kat ? 'selected' : ''}>${kat}</option>`;
+                katOptions += `<option value="${esc(kat)}" ${w.partia === kat ? 'selected' : ''}>${esc(kat)}</option>`;
             });
             
             container.innerHTML = `
@@ -1836,7 +1851,7 @@
                 : `<tr><th>Data</th><th>Seria</th><th>Ciężar</th><th>Powt.</th><th>RIR</th><th>1RM</th></tr>`;
 
             if(wpisyCwiczenia.length === 0) {
-                podsumowanieEl.innerHTML = `Brak wpisów dla ćwiczenia <b>${wybraneCwiczenie}</b> w wybranym zakresie.`;
+                podsumowanieEl.innerHTML = `Brak wpisów dla ćwiczenia <b>${esc(wybraneCwiczenie)}</b> w wybranym zakresie.`;
                 if (prognozaEl) prognozaEl.innerHTML = 'Brak danych do prognozy.';
                 if (wykres1rmEl) wykres1rmEl.innerHTML = renderujWykresLiniowySVG([], '', '#ff2a2a');
             } else {
@@ -1865,7 +1880,7 @@
                         let c = parseFloat(w.ciezar) || 0;
                         let p = parseInt(w.powt) || 0;
                         let onerm = parseFloat(w.onerm) || Math.round(c * (1 + p / 30) * 10) / 10;
-                        tabelaEl.innerHTML += `<tr><td>${w.data?.substring(0,10)}</td><td>${w.seria || 1}</td><td>${c} kg</td><td>${p}</td><td>${w.rir || '-'}</td><td><b>${onerm} kg</b></td></tr>`;
+                        tabelaEl.innerHTML += `<tr><td>${w.data?.substring(0,10)}</td><td>${w.seria || 1}</td><td>${c} kg</td><td>${p}</td><td>${esc(w.rir || '-')}</td><td><b>${onerm} kg</b></td></tr>`;
                     });
 
                     const poDacie = {};
@@ -1951,7 +1966,7 @@
                     : 0;
                 const wsgCw = (max1RMCwiczenia / pobierzAktualnaWageCiala()).toFixed(2);
                 const wsgMax = (max1RMCalosc / pobierzAktualnaWageCiala()).toFixed(2);
-                silaWzgEl.innerHTML = `Dla wybranego ćwiczenia (<b>${wybraneCwiczenie}</b>): <b>${wsgCw}x</b> masy ciała | Najwyższy wskaźnik w okresie: <b>${wsgMax}x</b> masy ciała.`;
+                silaWzgEl.innerHTML = `Dla wybranego ćwiczenia (<b>${esc(wybraneCwiczenie)}</b>): <b>${wsgCw}x</b> masy ciała | Najwyższy wskaźnik w okresie: <b>${wsgMax}x</b> masy ciała.`;
             }
 
             if (objetoscEl) {
@@ -2062,7 +2077,7 @@
 
             let sekcjaCwiczeniaHtml = '';
             if (wpisyWybranego.length === 0) {
-                sekcjaCwiczeniaHtml = `<p style="margin:0;">Dla ćwiczenia <b>${wybraneCwiczenie}</b> nie ma wpisów w bieżącym filtrze dat.</p>`;
+                sekcjaCwiczeniaHtml = `<p style="margin:0;">Dla ćwiczenia <b>${esc(wybraneCwiczenie)}</b> nie ma wpisów w bieżącym filtrze dat.</p>`;
             } else if (wybranaPartia === 'Cardio') {
                 const kmSuma = wpisyWybranego.reduce((s, w) => s + (parseFloat(w.ciezar) || 0), 0);
                 const minSuma = wpisyWybranego.reduce((s, w) => s + (parseInt(w.powt) || 0), 0);
@@ -2133,7 +2148,7 @@
                 </div>
 
                 <div class="report-section">
-                    <div class="report-section-title">2. Szczegółowo: ${wybraneCwiczenie}</div>
+                    <div class="report-section-title">2. Szczegółowo: ${esc(wybraneCwiczenie)}</div>
                     ${sekcjaCwiczeniaHtml}
                 </div>
 

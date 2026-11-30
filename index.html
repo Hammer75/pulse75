@@ -93,29 +93,30 @@
     <div id="custom-toast"></div>
 
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            // Sprawdź czy użytkownik jest już zalogowany (nie przekierowujemy automatycznie przy starcie, 
-            // żeby najpierw pokazać ekran powitalny/logowanie, chyba że sesja jest aktywna - wtedy od razu do apki).
-            let saved = localStorage.getItem('pulse75_user') || localStorage.getItem('ironmetric_user');
-            if (saved) {
-                przekierujNaOdpowiedniaWersje();
-            }
+        // Nick -> techniczny adres e-mail (nic na niego nie jest wysyłane; w Supabase musi być wyłączone "Confirm email")
+        const EMAIL_DOMAIN = '@pulse75.app';
+        const NICK_REGEX = /^[a-zA-Z0-9_-]{3,20}$/;
+        function nickNaEmail(nick) { return nick.toLowerCase() + EMAIL_DOMAIN; }
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                // sprzątanie po starym mechanizmie logowania
+                localStorage.removeItem('pulse75_user');
+                localStorage.removeItem('ironmetric_user');
+                const { data } = await supabaseClient.auth.getSession();
+                if (data && data.session) przekierujNaOdpowiedniaWersje();
+            } catch (e) {}
         });
 
         function przekierujNaOdpowiedniaWersje() {
             const isMobile = window.innerWidth < 900 || /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-            
+
             if (isMobile) {
                 window.location.href = 'mobile.html';
             } else {
-                // Sprawdzamy czy istnieje desktop.html, a póki go nie ma – bezpiecznie kierujemy na mobile.html
                 fetch('desktop.html', { method: 'HEAD' })
                     .then(response => {
-                        if (response.ok) {
-                            window.location.href = 'desktop.html';
-                        } else {
-                            window.location.href = 'mobile.html';
-                        }
+                        window.location.href = response.ok ? 'desktop.html' : 'mobile.html';
                     })
                     .catch(() => {
                         window.location.href = 'mobile.html';
@@ -155,21 +156,14 @@
             setTimeout(() => { toast.style.display = 'none'; }, duration);
         }
 
-        async function hashPassword(password) {
-            const msgBuffer = new TextEncoder().encode(password);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
-            const hashArray = Array.from(new Uint8Array(hashBuffer));
-            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-
         async function obslugaRejestracji(e) {
             e.preventDefault();
             const nick = document.getElementById('reg-nick').value.trim();
             const password = document.getElementById('reg-password').value;
             const btnSubmit = document.getElementById('btn-submit-register');
 
-            if (!/^[a-zA-Z0-9_-]{3,20}$/.test(nick)) {
-                showNotification('⚠️ Nick musi mieć od 3 do 20 znaków.');
+            if (!NICK_REGEX.test(nick)) {
+                showNotification('⚠️ Nick musi mieć od 3 do 20 znaków (litery, cyfry, _ lub -).');
                 return;
             }
             if (password.length < 8) {
@@ -181,34 +175,31 @@
             btnSubmit.textContent = 'Tworzenie konta...';
 
             try {
-                const { data: existing } = await supabaseClient
-                    .from('profiles')
-                    .select('username')
-                    .ilike('username', nick)
-                    .maybeSingle();
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email: nickNaEmail(nick),
+                    password: password,
+                    options: { data: { username: nick } }
+                });
 
-                if (existing) {
-                    showNotification('❌ Ten nick jest już zajęty!');
-                    btnSubmit.disabled = false;
-                    btnSubmit.textContent = 'Załóż konto';
+                if (error) {
+                    if (/already|registered|exists/i.test(error.message)) {
+                        showNotification('❌ Ten nick jest już zajęty!');
+                    } else if (/password/i.test(error.message)) {
+                        showNotification('❌ Hasło jest zbyt słabe lub za krótkie.');
+                    } else {
+                        showNotification('❌ Błąd rejestracji: ' + error.message, 5000);
+                    }
                     return;
                 }
 
-                const hashedPassword = await hashPassword(password);
-                const newId = crypto.randomUUID();
-
-                const { error } = await supabaseClient
-                    .from('profiles')
-                    .insert([{ id: newId, username: nick, password: hashedPassword }]);
-
-                if (error) {
-                    showNotification('❌ Błąd zapisu: ' + error.message);
-                } else {
-                    showNotification('✅ Konto założone pomyślnie!');
-                    const zalogowanyUzytkownik = { id: newId, username: nick };
-                    localStorage.setItem('pulse75_user', JSON.stringify(zalogowanyUzytkownik));
-                    setTimeout(() => przekierujNaOdpowiedniaWersje(), 1000);
+                if (!data.session) {
+                    // Zdarza się, gdy w Supabase włączone jest potwierdzanie e-mail albo nick już istnieje
+                    showNotification('⚠️ Nie udało się utworzyć sesji. Nick może być zajęty albo w Supabase włączone jest "Confirm email".', 6000);
+                    return;
                 }
+
+                showNotification('✅ Konto założone pomyślnie!');
+                setTimeout(() => przekierujNaOdpowiedniaWersje(), 800);
             } catch (err) {
                 showNotification('❌ Błąd połączenia z bazą.');
             } finally {
@@ -222,25 +213,26 @@
             const nick = document.getElementById('login-nick').value.trim();
             const password = document.getElementById('login-password').value;
 
+            if (!NICK_REGEX.test(nick)) {
+                showNotification('❌ Niepoprawny nick lub hasło.');
+                return;
+            }
+
             showNotification('Logowanie...');
 
             try {
-                const hashedPassword = await hashPassword(password);
-                const { data: user, error } = await supabaseClient
-                    .from('profiles')
-                    .select('*')
-                    .ilike('username', nick)
-                    .maybeSingle();
+                const { error } = await supabaseClient.auth.signInWithPassword({
+                    email: nickNaEmail(nick),
+                    password: password
+                });
 
-                if (error || !user || user.password !== hashedPassword) {
+                if (error) {
                     showNotification('❌ Niepoprawny nick lub hasło.');
                     return;
                 }
 
                 showNotification('✅ Zalogowano pomyślnie!');
-                const zalogowanyUzytkownik = { id: user.id, username: user.username };
-                localStorage.setItem('pulse75_user', JSON.stringify(zalogowanyUzytkownik));
-                setTimeout(() => przekierujNaOdpowiedniaWersje(), 1000);
+                setTimeout(() => przekierujNaOdpowiedniaWersje(), 600);
             } catch (err) {
                 showNotification('❌ Błąd podczas logowania.');
             }
