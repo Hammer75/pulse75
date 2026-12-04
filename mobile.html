@@ -108,46 +108,24 @@
         .gz-x { width: auto; background: none; border: none; color: var(--text-muted); padding: 4px 8px; font-size: 1rem; }
         .gz-nav-btn { width: 44px; background: #2a2a2a; border: 1px solid var(--border); padding: 8px; }
 
-        /* ===== KOMPAKT: Dziennik i Grafik na jednym ekranie ===== */
-        body.dz-static { overflow: hidden; padding-bottom: 0; }
+        /* ===== UKŁAD DZIENNIKA I GRAFIKU (bez przewijania strony) ===== */
+        body.dz-static { overflow: hidden; }
         body.dz-static .container { padding: 8px 10px; }
-        body.dz-static .tab-content.active { height: var(--dz-wys, auto); overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        body.dz-static .tab-content.active { height: var(--dz-wys, auto); overflow-y: auto; scrollbar-width: none; }
         body.dz-static .tab-content.active::-webkit-scrollbar { display: none; }
-        #tab-dziennik .card, #tab-grafik .card { padding: 10px; margin-bottom: 8px; }
-        #tab-dziennik > .card > br { display: none; }
-        #tab-dziennik label, #tab-grafik label { font-size: 0.75rem; margin-bottom: 2px; }
-        #tab-dziennik select, #tab-dziennik input, #tab-grafik select, #tab-grafik input { padding: 8px 10px; margin-bottom: 6px; font-size: 0.95rem; }
-        #tab-dziennik .partia-row { margin-bottom: 6px; gap: 6px; }
-        #tab-dziennik .btn-lock-large { padding: 6px 10px; font-size: 0.78rem; }
-        #tab-dziennik .ciezar-waga-row { gap: 8px; margin-bottom: 0; }
-        #tab-dziennik .result-box { padding: 6px 8px; margin-top: 0; font-size: 0.8rem; }
-        #tab-dziennik > .card > button { padding: 10px; margin-top: 6px; }
-        .dz-dwie-kol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        #tab-dziennik .card, #tab-grafik .card { padding: 12px; margin-bottom: 8px; }
+        #tab-dziennik > .card > h2 { margin: 0 0 8px; }
+        #tab-dziennik .result-box { padding: 8px 10px; margin-top: 4px; }
+        #tab-dziennik .dz-powt { margin-top: 2px; }
         #grafik-dzis-karta .gz-dzis, #grafik-dzis-karta .gz-zacheta { padding: 8px 12px; margin-bottom: 8px; }
-        #tab-grafik .gz-dzien { min-height: 34px; font-size: 0.85rem; }
-        #tab-grafik .gz-kropka { width: 4px; height: 4px; margin-top: 1px; }
-        #tab-grafik .gz-legenda { margin-top: 8px; gap: 4px; }
-        #tab-grafik .gz-legenda span { font-size: 0.7rem; padding: 2px 6px; }
-        #tab-grafik .gz-nav-btn { width: 40px; padding: 6px; }
-        #tab-grafik .gz-wiersz-gora { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; font-size: 0.95rem; }
-        #tab-grafik .gz-pigulka { font-size: 0.75rem; padding: 3px 8px; }
-        #tab-grafik .gz-okna { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
+        #tab-grafik .gz-siatka#gz-siatka { grid-auto-rows: clamp(34px, calc((var(--dz-wys, 620px) - 330px) / 6), 56px); }
+        #tab-grafik .gz-dzien { min-height: 0; height: 100%; }
+        #tab-grafik .gz-legenda { margin-top: 8px; }
+        #tab-grafik .gz-wiersz-gora { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
+        #tab-grafik .gz-okna { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 6px; }
         #tab-grafik .gz-okna b { color: var(--text-main); }
         #tab-grafik .gz-wiersz { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 6px; }
-        #tab-grafik .gz-wiersz button { padding: 8px; font-size: 0.9rem; }
-        #tab-grafik .gz-x2 { width: 40px; background: #2a2a2a; border: 1px solid var(--border); }
-        /* ===== KOLORY KATEGORII (stałe) ===== */
-        .historia-partia-badge.kat-0 { background: #3a1f1f; color: #ff8787; border-color: #5c3030; }
-        .historia-partia-badge.kat-1 { background: #16304d; color: #8fc1ff; border-color: #2a4f7a; }
-        .historia-partia-badge.kat-2 { background: #1f3a1f; color: #8ce99a; border-color: #345c34; }
-        .historia-partia-badge.kat-3 { background: #3d1f33; color: #f783ac; border-color: #5e3150; }
-        .historia-partia-badge.kat-4 { background: #47300f; color: #ffc766; border-color: #6e4f1e; }
-        .historia-partia-badge.kat-5 { background: #3b3a16; color: #e6e05c; border-color: #5c5a26; }
-        .historia-partia-badge.kat-6 { background: #10382f; color: #63e6be; border-color: #1f5a4c; }
-        .historia-partia-badge.kat-7 { background: #223544; color: #66d9e8; border-color: #32526b; }
-        .historia-partia-badge.kat-8 { background: #2f2a3d; color: #d0bfff; border-color: #493f63; }
-        .historia-partia-badge.kat-9 { background: #2e3a14; color: #c0eb75; border-color: #4a5c22; }
-        .historia-partia-badge.kat-10 { background: #26275a; color: #9aa5ff; border-color: #3e4184; }
+        #tab-grafik .gz-x2 { width: 44px; background: #2a2a2a; border: 1px solid var(--border); }
     </style>
 </head>
 <body>
@@ -247,19 +225,11 @@
 
                         <!-- SEKCJA SIŁOWA -->
                         <div id="kontener-pola-silowe">
-                            <div class="dz-dwie-kol">
-<div><label>Numer Serii:</label>
+                            <div><label>Numer Serii:</label>
                             <select id="dziennik-seria">
                                 <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
                             </select></div>
-<div><label id="label-powt">Powtórzenia:</label>
-                            <div id="kontener-powt">
-                                <select id="dziennik-powt" onchange="obliczWlocie()">
-                                    <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
-                                </select>
-                            </div></div>
-</div>
-<div class="ciezar-waga-row">
+                            <div class="ciezar-waga-row">
                                 <div>
                                     <label id="label-ciezar" for="dziennik-ciezar">Ciężar (kg):</label>
                                     <input type="number" id="dziennik-ciezar" placeholder="np. 90" step="0.5" min="0" oninput="obliczWlocie()">
@@ -269,6 +239,13 @@
                                     <input type="number" id="dziennik-waga-ciala" placeholder="np. 89" step="0.1" min="20" max="350" oninput="zmienionoWageCialaWlocie()" onchange="zapiszWageCialaDoSupabase()">
                                 </div>
                             </div>
+
+                            <div class="dz-powt"><label id="label-powt">Powtórzenia:</label>
+                            <div id="kontener-powt">
+                                <select id="dziennik-powt" onchange="obliczWlocie()">
+                                    <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
+                                </select>
+                            </div></div>
 
                             <div id="group-rir">
                                 <label>Zapas sił w serii (RIR – opcjonalnie):</label>
@@ -376,7 +353,8 @@
                     <button class="menu-btn" onclick="przejdzDoPodmenu('cele')"><span>🎯 Wizualizacja celów</span><span>➔</span></button>
                     <button class="menu-btn" onclick="przejdzDoPodmenu('baza')"><span>🏋️ Zarządzanie Bazą Ćwiczeń</span><span>➔</span></button>
                     <button class="menu-btn" onclick="przejdzDoPodmenu('instrukcja')"><span>📖 Instrukcja Obsługi</span><span>➔</span></button>
-                    <button class="menu-btn" style="border-color: #333; background: #252525; margin-top: 10px;" onclick="otworzKontakt()"><span>✉️ Zgłoś błąd / Kontakt</span><span style="color: var(--text-muted);">➔</span></button>
+                <button class="menu-btn" style="border-color: #333; background: #252525; margin-top: 10px;" onclick="kontoOtworz()"><span>🗑️ Dane i konto (eksport, usunięcie)</span><span style="color: var(--text-muted);">➔</span></button>
+                <button class="menu-btn" style="border-color: #333; background: #252525; margin-top: 10px;" onclick="otworzKontakt()"><span>✉️ Zgłoś błąd / Kontakt</span><span style="color: var(--text-muted);">➔</span></button>
                     <!-- PRZYCISK KAWY 1 (POMARAŃCZOWY) -->
                     <button class="menu-btn" style="border-color: #ff8c00; background: linear-gradient(135deg, #ff9900 0%, #e65c00 100%); color: #ffffff; margin-top: 20px;" onclick="window.open('https://suppi.pl/h75', '_blank')"><span style="color: #ffffff; font-weight: bold;">☕ Postaw mi kawę</span><span style="color: #ffffff;">❤️</span></button>
                 </div>
@@ -489,7 +467,7 @@
                         <h3 style="color: var(--primary); font-size: 1rem; margin-top: 15px;">3. 📅 Grafik pracy</h3>
                         <p>Grafik pokazuje, kiedy w Twoim cyklu pracy masz wolne okna na trening.</p>
                         <p>
-                        • <b>Ustawienia (⚙️ w nagłówku kalendarza):</b> wybierz system pracy (jedna zmiana, dwie, trzy, 12 godzin albo własny cykl zapisany literami R, P, N, D, W), datę startu cyklu, godziny zmian, długość treningu, zapas przed i po pracy oraz liczbę godzin snu po nocce.<br>
+                        • <b>Ustawienia (⚙️ w nagłówku kalendarza, ikona zębatki):</b> wybierz system pracy (jedna zmiana, dwie, trzy, 12 godzin albo własny cykl zapisany literami R, P, N, D, W), datę startu cyklu, godziny zmian, długość treningu, zapas przed i po pracy oraz liczbę godzin snu po nocce.<br>
                         • <b>Kalendarz:</b> każdy dzień ma kolor zmiany, a kropka oznacza zaplanowany trening. Dotknij dnia, aby zobaczyć wolne okna, ustawić godzinę treningu albo zmienić zmianę w tym dniu (np. przy nadgodzinach).<br>
                         • <b>Karta „Dziś" w Dzienniku:</b> pokazuje dzisiejszą zmianę, wolne okno i propozycję treningu. Dotknięcie otwiera kalendarz.<br>
                         • <b>Synchronizacja:</b> grafik zapisuje się na Twoim koncie i jest dostępny na innych urządzeniach. Przy zmianach na dwóch urządzeniach obowiązuje ostatni zapis. Bez sieci grafik zapisuje się na tym urządzeniu.<br>
@@ -497,7 +475,7 @@
                         </p>
 
                         <h3 style="color: var(--primary); font-size: 1rem; margin-top: 15px;">4. ⚙️ Więcej (Menu Główne Opcji)</h3>
-                        <p>Centralny punkt nawigacyjny prowadzący do zaawansowanych modułów analitycznych, celów oraz zarządzania słownikiem treningowym.</p>
+                        <p>Centralny punkt nawigacyjny prowadzący do zaawansowanych modułów analitycznych, celów oraz zarządzania słownikiem treningowym. Przycisk „🗑️ Dane i konto” otwiera okno, w którym możesz pobrać eksport wszystkich swoich danych (plik JSON) oraz usunąć konto. Usunięcie jest nieodwracalne i wymaga wpisania nicku.</p>
                         <p>
                         • <b>📊 Analiza i Historia:</b> Kompleksowy przegląd historii Twoich treningów z opcją filtrowania według partii mięśniowej oraz konkretnego ćwiczenia. Moduł prezentuje liczbę wpisów oraz szczegółową tabelę historyczną wpisów (data, seria, ciężar, powtórzenia, 1RM Epley).<br>
                         • <b>🎯 Wizualizacja Celów (1RM):</b> Narzędzie motywacyjne pozwalające zdefiniować docelowy rekord 1RM w kg (lub docelowy dystans) dla wybranego ćwiczenia i śledzić bieżący postęp w formie przejrzystego paska procentowego (od 0% do 100%).<br>
@@ -2655,6 +2633,122 @@
         window.addEventListener('resize', dzUstawWysokosc);
         // ===== GRAFIK END =====
         
+    
+        // ===== KONTO: eksport danych i usuwanie konta =====
+        const KONTO_TABELE = [
+            { nazwa: 'profiles', kolumna: 'id' },
+            { nazwa: 'treningi', kolumna: 'user_id' },
+            { nazwa: 'cele', kolumna: 'user_id' },
+            { nazwa: 'baza_cwiczen', kolumna: 'user_id' },
+            { nazwa: 'ukryte_domyslne_cwiczenia', kolumna: 'user_id' },
+            { nazwa: 'nadpisane_domyslne_cwiczenia', kolumna: 'user_id' },
+            { nazwa: 'grafik', kolumna: 'user_id' }
+        ];
+
+        function kontoOtworz() {
+            const nick = (zalogowanyUzytkownik && zalogowanyUzytkownik.username) || '';
+            document.getElementById('konto-nick').textContent = nick;
+            document.getElementById('konto-potwierdz').value = '';
+            document.getElementById('konto-usun-btn').disabled = true;
+            document.getElementById('konto-status').textContent = '';
+            document.getElementById('konto-overlay').style.display = 'flex';
+        }
+        function kontoZamknij() {
+            document.getElementById('konto-overlay').style.display = 'none';
+        }
+        function kontoSprawdzNick() {
+            const nick = (zalogowanyUzytkownik && zalogowanyUzytkownik.username) || '';
+            const wpisany = document.getElementById('konto-potwierdz').value.trim();
+            document.getElementById('konto-usun-btn').disabled = !(nick && wpisany === nick);
+        }
+        function kontoStatus(tekst) {
+            document.getElementById('konto-status').textContent = tekst;
+        }
+
+        async function kontoEksportDanych() {
+            kontoStatus('Przygotowuję eksport...');
+            try {
+                const { data: sesjaData } = await supabaseClient.auth.getSession();
+                const sesja = sesjaData && sesjaData.session;
+                if (!sesja) throw new Error('Brak aktywnej sesji. Zaloguj się ponownie.');
+                const uid = sesja.user.id;
+                const wynik = {
+                    _info: {
+                        aplikacja: 'PULSE 75',
+                        opis: 'Eksport wszystkich danych konta. Pliki JSON można otworzyć w dowolnym edytorze tekstu.',
+                        data_eksportu: new Date().toISOString(),
+                        nick: zalogowanyUzytkownik ? zalogowanyUzytkownik.username : ''
+                    },
+                    dane: {}
+                };
+                for (const t of KONTO_TABELE) {
+                    const { data, error } = await supabaseClient.from(t.nazwa).select('*').eq(t.kolumna, uid);
+                    if (error) throw new Error('Nie udało się pobrać danych: ' + t.nazwa);
+                    wynik.dane[t.nazwa] = data || [];
+                }
+                const blob = new Blob([JSON.stringify(wynik, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dzien = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = 'pulse75-dane-' + (wynik._info.nick || 'konto') + '-' + dzien + '.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                kontoStatus('✅ Eksport pobrany.');
+            } catch (e) {
+                kontoStatus('❌ ' + (e && e.message ? e.message : 'Eksport nie powiódł się.'));
+            }
+        }
+
+        async function kontoUsunKonto() {
+            const btn = document.getElementById('konto-usun-btn');
+            btn.disabled = true;
+            kontoStatus('Usuwam konto...');
+            try {
+                const { data, error } = await supabaseClient.functions.invoke('delete-account', { body: {} });
+                if (error || !data || data.ok !== true) throw new Error((data && data.error) || 'Nie udało się usunąć konta.');
+                const uid = zalogowanyUzytkownik ? zalogowanyUzytkownik.id : '';
+                try { await supabaseClient.auth.signOut(); } catch (e) {}
+                try {
+                    Object.keys(localStorage).forEach(k => {
+                        if (k === 'pulse75_user' || k === 'ironmetric_user' || (uid && k.indexOf('pulse75_user_' + uid + '_') === 0)) localStorage.removeItem(k);
+                    });
+                } catch (e) {}
+                window.location.href = 'index.html?konto=usuniete';
+            } catch (e) {
+                kontoStatus('❌ ' + (e && e.message ? e.message : 'Nie udało się usunąć konta.'));
+                kontoSprawdzNick();
+            }
+        }
+
+        function kontoWstrzyknijOkno() {
+            if (document.getElementById('konto-overlay')) return;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = `
+            <div id="konto-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9000; align-items:center; justify-content:center; padding:16px;">
+                <div style="background:#1e1e1e; border:1px solid #333; border-radius:12px; padding:20px; max-width:440px; width:100%; max-height:90vh; overflow-y:auto; color:#fff;">
+                    <h2 style="color:#ff2a2a; margin-top:0;">🗑️ Dane i konto</h2>
+                    <p style="font-size:0.88rem; line-height:1.5; color:#ccc;">
+                        <b>Eksport:</b> pobierzesz wszystkie swoje dane (profil, treningi, cele, bazę ćwiczeń i grafik) w pliku JSON.
+                    </p>
+                    <button onclick="kontoEksportDanych()" style="background:#2a2a2a; border:1px solid #333; margin-bottom:18px;">📥 Pobierz eksport danych (JSON)</button>
+                    <hr style="border:0; border-top:1px solid #333; margin:0 0 16px;">
+                    <p style="font-size:0.88rem; line-height:1.5; color:#ccc;">
+                        <b>Usunięcie konta jest nieodwracalne.</b> Kasuje Twoje treningi, cele, bazę ćwiczeń, grafik, profil i konto logowania. Aktywna subskrypcja przestaje działać, a zwrot nie jest automatyczny. Rekord wpłaty pozostaje w Stripe ze względów księgowych. Zanim usuniesz konto, pobierz eksport.
+                    </p>
+                    <label style="display:block; font-size:0.85rem; color:#aaa; margin-bottom:5px;">Aby potwierdzić, wpisz swój nick (<b id="konto-nick"></b>):</label>
+                    <input type="text" id="konto-potwierdz" autocomplete="off" oninput="kontoSprawdzNick()" style="margin-bottom:12px;">
+                    <button id="konto-usun-btn" disabled onclick="kontoUsunKonto()" style="background:#5a2222; border:1px solid #7a2a2a; margin-bottom:10px;">Usuń konto na stałe</button>
+                    <button onclick="kontoZamknij()" style="background:#2a2a2a; border:1px solid #333;">Anuluj</button>
+                    <div id="konto-status" style="font-size:0.85rem; margin-top:12px; color:#ccc; min-height:1em;"></div>
+                </div>
+            </div>`;
+            document.body.appendChild(wrap.firstElementChild);
+        }
+        document.addEventListener('DOMContentLoaded', kontoWstrzyknijOkno);
+        // ===== KONTO END =====
     </script>
     <!-- =================================================================
      * Projekt: PULSE 75 – Dziennik Treningowy PWA

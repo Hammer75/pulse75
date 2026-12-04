@@ -262,6 +262,9 @@
         </div>
 
         <div class="sidebar-footer">
+            <div style="display:flex; gap:6px; margin-bottom:8px;">
+                <button onclick="kontoOtworz()" style="flex:1; background:#2a2a2a; border:1px solid var(--border); color:var(--text-muted); font-size:0.78rem; padding:6px; border-radius:6px; width:auto;">🗑️ Dane i konto</button>
+            </div>
             <button class="header-auth-btn" onclick="kliknieciePrzyciskuKonta()">
                 <div style="display: flex; align-items: center; gap: 8px;">
                     <span id="header-user-icon">🟢</span>
@@ -590,6 +593,7 @@
                         • <b>✉️ Zgłoś błąd / Kontakt:</b> Otwiera domyślny program pocztowy w celu szybkiego zgłoszenia uwagi lub błędu bezpośrednio do twórcy.
                         </p>
 
+                        <p><b>🗑️ Dane i konto:</b> w panelu bocznym przycisk „Dane i konto” otwiera okno, w którym pobierzesz eksport wszystkich swoich danych (plik JSON) lub usuniesz konto. Usunięcie jest nieodwracalne i wymaga wpisania nicku.</p>
                         <h3 style="color: var(--primary); font-size: 1.05rem; margin-top: 20px;">1. 📊 Historia (Rejestracja i Historia Dnia)</h3>
                         <p>Główny ekran roboczy służący do dodawania nowych serii treningowych oraz przeglądania i modyfikowania wpisów z dowolnego dnia. Każda kategoria ma stały kolor, dzięki czemu partie łatwo odróżnić.</p>
                         <p>
@@ -3053,6 +3057,122 @@ function gzPobierz() {
         });
         
         // ===== GRAFIK END =====
+    
+        // ===== KONTO: eksport danych i usuwanie konta =====
+        const KONTO_TABELE = [
+            { nazwa: 'profiles', kolumna: 'id' },
+            { nazwa: 'treningi', kolumna: 'user_id' },
+            { nazwa: 'cele', kolumna: 'user_id' },
+            { nazwa: 'baza_cwiczen', kolumna: 'user_id' },
+            { nazwa: 'ukryte_domyslne_cwiczenia', kolumna: 'user_id' },
+            { nazwa: 'nadpisane_domyslne_cwiczenia', kolumna: 'user_id' },
+            { nazwa: 'grafik', kolumna: 'user_id' }
+        ];
+
+        function kontoOtworz() {
+            const nick = (zalogowanyUzytkownik && zalogowanyUzytkownik.username) || '';
+            document.getElementById('konto-nick').textContent = nick;
+            document.getElementById('konto-potwierdz').value = '';
+            document.getElementById('konto-usun-btn').disabled = true;
+            document.getElementById('konto-status').textContent = '';
+            document.getElementById('konto-overlay').style.display = 'flex';
+        }
+        function kontoZamknij() {
+            document.getElementById('konto-overlay').style.display = 'none';
+        }
+        function kontoSprawdzNick() {
+            const nick = (zalogowanyUzytkownik && zalogowanyUzytkownik.username) || '';
+            const wpisany = document.getElementById('konto-potwierdz').value.trim();
+            document.getElementById('konto-usun-btn').disabled = !(nick && wpisany === nick);
+        }
+        function kontoStatus(tekst) {
+            document.getElementById('konto-status').textContent = tekst;
+        }
+
+        async function kontoEksportDanych() {
+            kontoStatus('Przygotowuję eksport...');
+            try {
+                const { data: sesjaData } = await supabaseClient.auth.getSession();
+                const sesja = sesjaData && sesjaData.session;
+                if (!sesja) throw new Error('Brak aktywnej sesji. Zaloguj się ponownie.');
+                const uid = sesja.user.id;
+                const wynik = {
+                    _info: {
+                        aplikacja: 'PULSE 75',
+                        opis: 'Eksport wszystkich danych konta. Pliki JSON można otworzyć w dowolnym edytorze tekstu.',
+                        data_eksportu: new Date().toISOString(),
+                        nick: zalogowanyUzytkownik ? zalogowanyUzytkownik.username : ''
+                    },
+                    dane: {}
+                };
+                for (const t of KONTO_TABELE) {
+                    const { data, error } = await supabaseClient.from(t.nazwa).select('*').eq(t.kolumna, uid);
+                    if (error) throw new Error('Nie udało się pobrać danych: ' + t.nazwa);
+                    wynik.dane[t.nazwa] = data || [];
+                }
+                const blob = new Blob([JSON.stringify(wynik, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                const dzien = new Date().toISOString().slice(0, 10);
+                a.href = url;
+                a.download = 'pulse75-dane-' + (wynik._info.nick || 'konto') + '-' + dzien + '.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+                kontoStatus('✅ Eksport pobrany.');
+            } catch (e) {
+                kontoStatus('❌ ' + (e && e.message ? e.message : 'Eksport nie powiódł się.'));
+            }
+        }
+
+        async function kontoUsunKonto() {
+            const btn = document.getElementById('konto-usun-btn');
+            btn.disabled = true;
+            kontoStatus('Usuwam konto...');
+            try {
+                const { data, error } = await supabaseClient.functions.invoke('delete-account', { body: {} });
+                if (error || !data || data.ok !== true) throw new Error((data && data.error) || 'Nie udało się usunąć konta.');
+                const uid = zalogowanyUzytkownik ? zalogowanyUzytkownik.id : '';
+                try { await supabaseClient.auth.signOut(); } catch (e) {}
+                try {
+                    Object.keys(localStorage).forEach(k => {
+                        if (k === 'pulse75_user' || k === 'ironmetric_user' || (uid && k.indexOf('pulse75_user_' + uid + '_') === 0)) localStorage.removeItem(k);
+                    });
+                } catch (e) {}
+                window.location.href = 'index.html?konto=usuniete';
+            } catch (e) {
+                kontoStatus('❌ ' + (e && e.message ? e.message : 'Nie udało się usunąć konta.'));
+                kontoSprawdzNick();
+            }
+        }
+
+        function kontoWstrzyknijOkno() {
+            if (document.getElementById('konto-overlay')) return;
+            const wrap = document.createElement('div');
+            wrap.innerHTML = `
+            <div id="konto-overlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:9000; align-items:center; justify-content:center; padding:16px;">
+                <div style="background:#1e1e1e; border:1px solid #333; border-radius:12px; padding:20px; max-width:440px; width:100%; max-height:90vh; overflow-y:auto; color:#fff;">
+                    <h2 style="color:#ff2a2a; margin-top:0;">🗑️ Dane i konto</h2>
+                    <p style="font-size:0.88rem; line-height:1.5; color:#ccc;">
+                        <b>Eksport:</b> pobierzesz wszystkie swoje dane (profil, treningi, cele, bazę ćwiczeń i grafik) w pliku JSON.
+                    </p>
+                    <button onclick="kontoEksportDanych()" style="background:#2a2a2a; border:1px solid #333; margin-bottom:18px;">📥 Pobierz eksport danych (JSON)</button>
+                    <hr style="border:0; border-top:1px solid #333; margin:0 0 16px;">
+                    <p style="font-size:0.88rem; line-height:1.5; color:#ccc;">
+                        <b>Usunięcie konta jest nieodwracalne.</b> Kasuje Twoje treningi, cele, bazę ćwiczeń, grafik, profil i konto logowania. Aktywna subskrypcja przestaje działać, a zwrot nie jest automatyczny. Rekord wpłaty pozostaje w Stripe ze względów księgowych. Zanim usuniesz konto, pobierz eksport.
+                    </p>
+                    <label style="display:block; font-size:0.85rem; color:#aaa; margin-bottom:5px;">Aby potwierdzić, wpisz swój nick (<b id="konto-nick"></b>):</label>
+                    <input type="text" id="konto-potwierdz" autocomplete="off" oninput="kontoSprawdzNick()" style="margin-bottom:12px;">
+                    <button id="konto-usun-btn" disabled onclick="kontoUsunKonto()" style="background:#5a2222; border:1px solid #7a2a2a; margin-bottom:10px;">Usuń konto na stałe</button>
+                    <button onclick="kontoZamknij()" style="background:#2a2a2a; border:1px solid #333;">Anuluj</button>
+                    <div id="konto-status" style="font-size:0.85rem; margin-top:12px; color:#ccc; min-height:1em;"></div>
+                </div>
+            </div>`;
+            document.body.appendChild(wrap.firstElementChild);
+        }
+        document.addEventListener('DOMContentLoaded', kontoWstrzyknijOkno);
+        // ===== KONTO END =====
     </script>
 </body>
 </html>
