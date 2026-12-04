@@ -144,6 +144,19 @@
         .kat-0 { color: #ff8787; } .kat-1 { color: #8fc1ff; } .kat-2 { color: #8ce99a; } .kat-3 { color: #f783ac; }
         .kat-4 { color: #ffc766; } .kat-5 { color: #e6e05c; } .kat-6 { color: #63e6be; } .kat-7 { color: #66d9e8; }
         .kat-8 { color: #d0bfff; } .kat-9 { color: #c0eb75; } .kat-10 { color: #9aa5ff; }
+        /* ===== GRAFIK DESKTOP: przebudowa układu ===== */
+        #tab-grafik .card { max-width: none; }
+        #tab-grafik .gz-pasek { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 15px; }
+        #tab-grafik .gz-pasek h2 { margin: 0; flex: 1; text-align: center; min-width: 200px; }
+        #tab-grafik .gz-pasek .gz-legenda { margin: 0; }
+        #tab-grafik .gz-desk { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 20px; margin-bottom: 15px; }
+        #tab-grafik #gz-siatka .gz-dzien { min-height: 76px; font-size: 1.1rem; }
+        #tab-grafik .gz-dni-tyg { font-weight: 600; margin-bottom: 8px; }
+        #tab-grafik .gz-siatka { gap: 6px; }
+        #tab-grafik #gz-szczegoly { padding: 20px; }
+        #tab-grafik #gz-szczegoly h2 { font-size: 1.3rem; }
+        #tab-grafik .gz-ustawienia-dol { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; font-size: 1rem; }
+        #gz-widok-ustawienia .card { max-width: 640px; }
     </style>
 </head>
 <body>
@@ -517,23 +530,23 @@
 <!-- ZAKŁADKA GRAFIK -->
             <div id="tab-grafik" class="tab-content">
                 <div id="gz-widok-kalendarz">
-                <div class="gz-desk">
-                    <div class="card">
-                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
-                            <button class="gz-nav-btn" onclick="gzZmienMiesiac(-1)" aria-label="Poprzedni miesiąc">◀</button>
-                            <h2 id="gz-miesiac-tytul" style="margin:0;flex:1;text-align:center;">Grafik</h2>
-                            <button class="gz-nav-btn" onclick="gzZmienMiesiac(1)" aria-label="Następny miesiąc">▶</button>
-                            <button class="gz-nav-btn" onclick="gzPokazUstawienia()" aria-label="Ustawienia grafiku">⚙️</button>
-                        </div>
-                        <div class="gz-siatka gz-dni-tyg"><div>pn</div><div>wt</div><div>śr</div><div>cz</div><div>pt</div><div>sb</div><div>nd</div></div>
-                        <div class="gz-siatka" id="gz-siatka"></div>
+                    <div class="card gz-pasek">
+                        <button class="gz-nav-btn" onclick="gzZmienMiesiac(-1)" aria-label="Poprzedni miesiąc">◀</button>
+                        <h2 id="gz-miesiac-tytul">Grafik</h2>
+                        <button class="gz-nav-btn" onclick="gzZmienMiesiac(1)" aria-label="Następny miesiąc">▶</button>
                         <div class="gz-legenda">
                             <span class="gz-r">Rano</span><span class="gz-p">Popołudnie</span><span class="gz-n">Noc</span><span class="gz-d">Dzień</span><span class="gz-w">Wolne</span>
                             <span style="color:var(--text-muted);">● trening</span>
                         </div>
                     </div>
-                    <div class="card" id="gz-szczegoly"></div>
-                </div>
+                    <div class="gz-desk">
+                        <div class="card">
+                            <div class="gz-siatka gz-dni-tyg"><div>pn</div><div>wt</div><div>śr</div><div>cz</div><div>pt</div><div>sb</div><div>nd</div></div>
+                            <div class="gz-siatka" id="gz-siatka"></div>
+                        </div>
+                        <div class="card" id="gz-szczegoly"></div>
+                    </div>
+                    <button class="menu-btn gz-ustawienia-dol" onclick="gzPokazUstawienia()"><span>⚙️ Ustawienia grafiku</span><span>➔</span></button>
                 </div>
 
                 <div id="gz-widok-ustawienia" style="display:none;">
@@ -616,9 +629,9 @@
                         </p>
 
                         <h3 style="color: var(--primary); font-size: 1rem; margin-top: 15px;">3. 📅 Grafik pracy</h3>
-                        <p>Grafik pracy znajdziesz w panelu bocznym. Pokazuje, kiedy w Twoim cyklu pracy masz wolne okna na trening. Kalendarz jest po lewej stronie, szczegóły wybranego dnia po prawej.</p>
+                        <p>Grafik pracy znajdziesz w panelu bocznym. Pokazuje, kiedy w Twoim cyklu pracy masz wolne okna na trening. Na górze zakładki wybierasz miesiąc i widzisz legendę kolorów. Kalendarz jest po lewej stronie, szczegóły wybranego dnia po prawej.</p>
                         <p>
-                        • <b>Ustawienia (⚙️ w nagłówku kalendarza):</b> system pracy (jedna zmiana, dwie, trzy, 12 godzin albo własny cykl zapisany literami R, P, N, D, W), data startu cyklu, godziny zmian, długość treningu, zapas przed i po pracy oraz sen po nocce.<br>
+                        • <b>Ustawienia (przycisk „⚙️ Ustawienia grafiku” na dole zakładki):</b> system pracy (jedna zmiana, dwie, trzy, 12 godzin albo własny cykl zapisany literami R, P, N, D, W), data startu cyklu, godziny zmian, długość treningu, zapas przed i po pracy oraz sen po nocce.<br>
                         • <b>Kalendarz:</b> kolory oznaczają zmiany, a kropka zaplanowany trening. Kliknij dzień, aby zobaczyć wolne okna, ustawić godzinę treningu albo zmienić zmianę w tym dniu.<br>
                         • <b>Synchronizacja:</b> grafik jest zapisany na Twoim koncie i dostępny także w wersji mobilnej. Przy zmianach w dwóch miejscach obowiązuje ostatni zapis.<br>
                         • <b>Tryb DEMO:</b> pokazuje przykładowy grafik. Nie jest on zapisywany ani synchronizowany. Po aktywacji subskrypcji zobaczysz własny grafik.<br>
@@ -629,6 +642,7 @@
                         <p>Moduł wyznaczania i śledzenia długoterminowych celów siłowych oraz wytrzymałościowych, w pełni zsynchronizowany z bazą danych w chmurze (a w trybie demo działający na przykładowych celach i danych).</p>
 
                         <h3 style="color: var(--primary); font-size: 1.05rem; margin-top: 20px;">5. 🏋️ Baza Ćwiczeń</h3>
+                        <p>Domyślna baza zawiera kategorie m.in. Przedramiona oraz Olimpijskie (dla zaawansowanych), czyli ruchy ze sztangą wymagające techniki, najlepiej nauczonej z trenerem. Nazwy ćwiczeń mają w nawiasie angielską nazwę lub nazwę maszyny.</p>
                         <p>Narzędzie do zarządzania słownikiem treningowym. Umożliwia przeglądanie ćwiczeń przypisanych do poszczególnych partii, dodawanie własnych pozycji do wybranej kategorii, edytowanie oraz usuwanie ćwiczeń, a także tworzenie nowych kategorii treningowych.</p>
                     </div>
                 </div>
