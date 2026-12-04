@@ -118,7 +118,7 @@
         #tab-dziennik .result-box { padding: 8px 10px; margin-top: 4px; }
         #tab-dziennik .dz-powt { margin-top: 2px; }
         #grafik-dzis-karta .gz-dzis, #grafik-dzis-karta .gz-zacheta { padding: 8px 12px; margin-bottom: 8px; }
-        #tab-grafik .gz-siatka#gz-siatka { grid-auto-rows: clamp(34px, calc((var(--dz-wys, 620px) - 330px) / 6), 56px); }
+        #tab-grafik .gz-siatka#gz-siatka { grid-auto-rows: clamp(30px, calc((var(--dz-wys, 620px) - 400px) / 6), 56px); }
         #tab-grafik .gz-dzien { min-height: 0; height: 100%; }
         #tab-grafik .gz-legenda { margin-top: 8px; }
         #tab-grafik .gz-wiersz-gora { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; }
@@ -298,7 +298,6 @@
                             <button class="gz-nav-btn" onclick="gzZmienMiesiac(-1)" aria-label="Poprzedni miesiąc">◀</button>
                             <h2 id="gz-miesiac-tytul" style="margin:0;flex:1;text-align:center;">Grafik</h2>
                             <button class="gz-nav-btn" onclick="gzZmienMiesiac(1)" aria-label="Następny miesiąc">▶</button>
-                            <button class="gz-nav-btn" onclick="gzPokazUstawienia()" aria-label="Ustawienia grafiku">⚙️</button>
                         </div>
                         <div class="gz-siatka gz-dni-tyg"><div>pn</div><div>wt</div><div>śr</div><div>cz</div><div>pt</div><div>sb</div><div>nd</div></div>
                         <div class="gz-siatka" id="gz-siatka"></div>
@@ -308,6 +307,7 @@
                         </div>
                     </div>
                     <div class="card" id="gz-szczegoly"></div>
+                    <button class="menu-btn" onclick="gzPokazUstawienia()"><span>⚙️ Ustawienia grafiku</span><span>➔</span></button>
                 </div>
 
                 <div id="gz-widok-ustawienia" style="display:none;">
@@ -467,7 +467,7 @@
                         <h3 style="color: var(--primary); font-size: 1rem; margin-top: 15px;">3. 📅 Grafik pracy</h3>
                         <p>Grafik pokazuje, kiedy w Twoim cyklu pracy masz wolne okna na trening.</p>
                         <p>
-                        • <b>Ustawienia (⚙️ w nagłówku kalendarza, ikona zębatki):</b> wybierz system pracy (jedna zmiana, dwie, trzy, 12 godzin albo własny cykl zapisany literami R, P, N, D, W), datę startu cyklu, godziny zmian, długość treningu, zapas przed i po pracy oraz liczbę godzin snu po nocce.<br>
+                        • <b>Ustawienia (⚙️ pod kalendarzem):</b> wybierz system pracy (jedna zmiana, dwie, trzy, 12 godzin albo własny cykl zapisany literami R, P, N, D, W), datę startu cyklu, godziny zmian, długość treningu, zapas przed i po pracy oraz liczbę godzin snu po nocce.<br>
                         • <b>Kalendarz:</b> każdy dzień ma kolor zmiany, a kropka oznacza zaplanowany trening. Dotknij dnia, aby zobaczyć wolne okna, ustawić godzinę treningu albo zmienić zmianę w tym dniu (np. przy nadgodzinach).<br>
                         • <b>Karta „Dziś" w Dzienniku:</b> pokazuje dzisiejszą zmianę, wolne okno i propozycję treningu. Dotknięcie otwiera kalendarz.<br>
                         • <b>Synchronizacja:</b> grafik zapisuje się na Twoim koncie i jest dostępny na innych urządzeniach. Przy zmianach na dwóch urządzeniach obowiązuje ostatni zapis. Bez sieci grafik zapisuje się na tym urządzeniu.<br>
