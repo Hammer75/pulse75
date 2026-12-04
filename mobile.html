@@ -107,6 +107,47 @@
         .gz-zacheta { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; margin-bottom: 15px; cursor: pointer; background: var(--card-bg); border: 1px dashed var(--border); font-size: 0.92rem; }
         .gz-x { width: auto; background: none; border: none; color: var(--text-muted); padding: 4px 8px; font-size: 1rem; }
         .gz-nav-btn { width: 44px; background: #2a2a2a; border: 1px solid var(--border); padding: 8px; }
+
+        /* ===== KOMPAKT: Dziennik i Grafik na jednym ekranie ===== */
+        body.dz-static { overflow: hidden; padding-bottom: 0; }
+        body.dz-static .container { padding: 8px 10px; }
+        body.dz-static .tab-content.active { height: var(--dz-wys, auto); overflow-y: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        body.dz-static .tab-content.active::-webkit-scrollbar { display: none; }
+        #tab-dziennik .card, #tab-grafik .card { padding: 10px; margin-bottom: 8px; }
+        #tab-dziennik > .card > br { display: none; }
+        #tab-dziennik label, #tab-grafik label { font-size: 0.75rem; margin-bottom: 2px; }
+        #tab-dziennik select, #tab-dziennik input, #tab-grafik select, #tab-grafik input { padding: 8px 10px; margin-bottom: 6px; font-size: 0.95rem; }
+        #tab-dziennik .partia-row { margin-bottom: 6px; gap: 6px; }
+        #tab-dziennik .btn-lock-large { padding: 6px 10px; font-size: 0.78rem; }
+        #tab-dziennik .ciezar-waga-row { gap: 8px; margin-bottom: 0; }
+        #tab-dziennik .result-box { padding: 6px 8px; margin-top: 0; font-size: 0.8rem; }
+        #tab-dziennik > .card > button { padding: 10px; margin-top: 6px; }
+        .dz-dwie-kol { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        #grafik-dzis-karta .gz-dzis, #grafik-dzis-karta .gz-zacheta { padding: 8px 12px; margin-bottom: 8px; }
+        #tab-grafik .gz-dzien { min-height: 34px; font-size: 0.85rem; }
+        #tab-grafik .gz-kropka { width: 4px; height: 4px; margin-top: 1px; }
+        #tab-grafik .gz-legenda { margin-top: 8px; gap: 4px; }
+        #tab-grafik .gz-legenda span { font-size: 0.7rem; padding: 2px 6px; }
+        #tab-grafik .gz-nav-btn { width: 40px; padding: 6px; }
+        #tab-grafik .gz-wiersz-gora { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; font-size: 0.95rem; }
+        #tab-grafik .gz-pigulka { font-size: 0.75rem; padding: 3px 8px; }
+        #tab-grafik .gz-okna { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
+        #tab-grafik .gz-okna b { color: var(--text-main); }
+        #tab-grafik .gz-wiersz { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 6px; }
+        #tab-grafik .gz-wiersz button { padding: 8px; font-size: 0.9rem; }
+        #tab-grafik .gz-x2 { width: 40px; background: #2a2a2a; border: 1px solid var(--border); }
+        /* ===== KOLORY KATEGORII (stałe) ===== */
+        .historia-partia-badge.kat-0 { background: #3a1f1f; color: #ff8787; border-color: #5c3030; }
+        .historia-partia-badge.kat-1 { background: #16304d; color: #8fc1ff; border-color: #2a4f7a; }
+        .historia-partia-badge.kat-2 { background: #1f3a1f; color: #8ce99a; border-color: #345c34; }
+        .historia-partia-badge.kat-3 { background: #3d1f33; color: #f783ac; border-color: #5e3150; }
+        .historia-partia-badge.kat-4 { background: #47300f; color: #ffc766; border-color: #6e4f1e; }
+        .historia-partia-badge.kat-5 { background: #3b3a16; color: #e6e05c; border-color: #5c5a26; }
+        .historia-partia-badge.kat-6 { background: #10382f; color: #63e6be; border-color: #1f5a4c; }
+        .historia-partia-badge.kat-7 { background: #223544; color: #66d9e8; border-color: #32526b; }
+        .historia-partia-badge.kat-8 { background: #2f2a3d; color: #d0bfff; border-color: #493f63; }
+        .historia-partia-badge.kat-9 { background: #2e3a14; color: #c0eb75; border-color: #4a5c22; }
+        .historia-partia-badge.kat-10 { background: #26275a; color: #9aa5ff; border-color: #3e4184; }
     </style>
 </head>
 <body>
@@ -206,12 +247,19 @@
 
                         <!-- SEKCJA SIŁOWA -->
                         <div id="kontener-pola-silowe">
-                            <label>Numer Serii:</label>
+                            <div class="dz-dwie-kol">
+<div><label>Numer Serii:</label>
                             <select id="dziennik-seria">
                                 <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option>
-                            </select>
-
-                            <div class="ciezar-waga-row">
+                            </select></div>
+<div><label id="label-powt">Powtórzenia:</label>
+                            <div id="kontener-powt">
+                                <select id="dziennik-powt" onchange="obliczWlocie()">
+                                    <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
+                                </select>
+                            </div></div>
+</div>
+<div class="ciezar-waga-row">
                                 <div>
                                     <label id="label-ciezar" for="dziennik-ciezar">Ciężar (kg):</label>
                                     <input type="number" id="dziennik-ciezar" placeholder="np. 90" step="0.5" min="0" oninput="obliczWlocie()">
@@ -220,13 +268,6 @@
                                     <label id="label-waga-ciala" for="dziennik-waga-ciala">Waga ciała (kg):</label>
                                     <input type="number" id="dziennik-waga-ciala" placeholder="np. 89" step="0.1" min="20" max="350" oninput="zmienionoWageCialaWlocie()" onchange="zapiszWageCialaDoSupabase()">
                                 </div>
-                            </div>
-
-                            <label id="label-powt">Powtórzenia:</label>
-                            <div id="kontener-powt">
-                                <select id="dziennik-powt" onchange="obliczWlocie()">
-                                    <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option><option>11</option><option>12</option>
-                                </select>
                             </div>
 
                             <div id="group-rir">
@@ -278,18 +319,18 @@
                     <div class="card">
                         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
                             <button class="gz-nav-btn" onclick="gzZmienMiesiac(-1)" aria-label="Poprzedni miesiąc">◀</button>
-                            <h2 id="gz-miesiac-tytul" style="margin:0;">Grafik</h2>
+                            <h2 id="gz-miesiac-tytul" style="margin:0;flex:1;text-align:center;">Grafik</h2>
                             <button class="gz-nav-btn" onclick="gzZmienMiesiac(1)" aria-label="Następny miesiąc">▶</button>
+                            <button class="gz-nav-btn" onclick="gzPokazUstawienia()" aria-label="Ustawienia grafiku">⚙️</button>
                         </div>
                         <div class="gz-siatka gz-dni-tyg"><div>pn</div><div>wt</div><div>śr</div><div>cz</div><div>pt</div><div>sb</div><div>nd</div></div>
                         <div class="gz-siatka" id="gz-siatka"></div>
                         <div class="gz-legenda">
                             <span class="gz-r">Rano</span><span class="gz-p">Popołudnie</span><span class="gz-n">Noc</span><span class="gz-d">Dzień</span><span class="gz-w">Wolne</span>
-                            <span style="color:var(--text-muted);">● = zaplanowany trening</span>
+                            <span style="color:var(--text-muted);">● trening</span>
                         </div>
                     </div>
                     <div class="card" id="gz-szczegoly"></div>
-                    <button class="menu-btn" onclick="gzPokazUstawienia()"><span>⚙️ Ustawienia grafiku</span><span>➔</span></button>
                 </div>
 
                 <div id="gz-widok-ustawienia" style="display:none;">
@@ -443,9 +484,19 @@
                         </p>
 
                         <h3 style="color: var(--primary); font-size: 1rem; margin-top: 15px;">2. 📊 Historia (Przegląd Dni)</h3>
-                        <p>Dedykowana sekcja umożliwiająca szybkie przeglądanie zapisanych treningów dzień po dniu za pomocą wygodnego pola wyboru daty (z zakresem do 30 dni wstecz).</p>
+                        <p>Dedykowana sekcja umożliwiająca szybkie przeglądanie zapisanych treningów dzień po dniu za pomocą wygodnego pola wyboru daty (z zakresem do 30 dni wstecz). Każda kategoria ma stały kolor odznaki, dzięki czemu partie łatwo odróżnić.</p>
 
-                        <h3 style="color: var(--primary); font-size: 1rem; margin-top: 15px;">3. ⚙️ Więcej (Menu Główne Opcji)</h3>
+                        <h3 style="color: var(--primary); font-size: 1rem; margin-top: 15px;">3. 📅 Grafik pracy</h3>
+                        <p>Grafik pokazuje, kiedy w Twoim cyklu pracy masz wolne okna na trening.</p>
+                        <p>
+                        • <b>Ustawienia (⚙️ w nagłówku kalendarza):</b> wybierz system pracy (jedna zmiana, dwie, trzy, 12 godzin albo własny cykl zapisany literami R, P, N, D, W), datę startu cyklu, godziny zmian, długość treningu, zapas przed i po pracy oraz liczbę godzin snu po nocce.<br>
+                        • <b>Kalendarz:</b> każdy dzień ma kolor zmiany, a kropka oznacza zaplanowany trening. Dotknij dnia, aby zobaczyć wolne okna, ustawić godzinę treningu albo zmienić zmianę w tym dniu (np. przy nadgodzinach).<br>
+                        • <b>Karta „Dziś" w Dzienniku:</b> pokazuje dzisiejszą zmianę, wolne okno i propozycję treningu. Dotknięcie otwiera kalendarz.<br>
+                        • <b>Synchronizacja:</b> grafik zapisuje się na Twoim koncie i jest dostępny na innych urządzeniach. Przy zmianach na dwóch urządzeniach obowiązuje ostatni zapis. Bez sieci grafik zapisuje się na tym urządzeniu.<br>
+                        • <b>Uwaga:</b> propozycje godzin są orientacyjne i nie są poradą medyczną. Przy pracy nocnej dbaj o sen i regenerację.
+                        </p>
+
+                        <h3 style="color: var(--primary); font-size: 1rem; margin-top: 15px;">4. ⚙️ Więcej (Menu Główne Opcji)</h3>
                         <p>Centralny punkt nawigacyjny prowadzący do zaawansowanych modułów analitycznych, celów oraz zarządzania słownikiem treningowym.</p>
                         <p>
                         • <b>📊 Analiza i Historia:</b> Kompleksowy przegląd historii Twoich treningów z opcją filtrowania według partii mięśniowej oraz konkretnego ćwiczenia. Moduł prezentuje liczbę wpisów oraz szczegółową tabelę historyczną wpisów (data, seria, ciężar, powtórzenia, 1RM Epley).<br>
@@ -498,6 +549,7 @@
                 supabaseClient.auth.onAuthStateChange((zdarzenie) => { if (zdarzenie === 'SIGNED_OUT') { window.location.href = 'index.html'; } });
                 aktualizujStanKonta(zalogowanyUzytkownik);
                 gzRenderKartaDzis();
+                dzUstawTryb('dziennik');
                 gzSyncPobierz(true);
             } catch(e) {
                 window.location.href = 'index.html';
@@ -843,15 +895,17 @@
         }
 
         const domyslnaBazaCwiczen = {
-            'Klatka': ['Wyciskanie sztangi na ławce poziomej', 'Wyciskanie sztangi na ławce skośnej dodatniej', 'Wyciskanie hantli na ławce poziomej', 'Wyciskanie hantli na ławce skośnej dodatniej', 'Rozpiętki z hantlami', 'Rozpiętki na maszynie (Pec Deck)', 'Krzyżowanie linek wyciągu', 'Pompki na poręczach (Dipy)', 'Pompki klasyczne', 'Wyciskanie na maszynie (Hammer Strength)'],
-            'Plecy': ['Martwy ciąg klasyczny', 'Martwy ciąg sumiasty', 'Wiosłowanie sztangą w opadzie tułowia', 'Wiosłowanie hantlem jednorącz o ławkę', 'Wiosłowanie na maszynie (Machine Row)', 'Ściąganie drążka wyciągu górnego do klatki', 'Ściąganie drążka z wyciągu dolnego do klatki', 'Wciąganie uchwytu wyciągu dolnego do brzucha', 'Podciąganie na drążku (nachwyt / podchwyt)', 'Szrugsy (wznosy barków) ze sztangą / hantlami'],
-            'Nogi': ['Przysiady ze sztangą na plecach (Back Squat)', 'Przysiady przednie (Front Squat)', 'Wykroki z hantlami / sztangą', 'Martwy ciąg na prostych nogach (RDL / Stiff-leg)', 'Wypychanie ciężaru na suwnicy (Leg Press)', 'Uginanie nóg na maszynie leżąc na brzuchu', 'Uginanie nóg na maszynie siedząc (tył ud)', 'Prostowanie nóg siedząc (maszyna - czworogłowe)', 'Wspięcia na palce stojąc (łydki)', 'Wspięcia na palce siedząc', 'Wspięcia na palce na suwnicy'],
-            'Posladki': ['Hip Thrust ze sztangą', 'Rumuński martwy ciąg (RDL)', 'Wypychanie ciężaru wysokimi stopami na suwnicy', 'Wznosy bioder na maszynie / mostki biodrowe', 'Przysiady bułgarskie (wersja na pośladek)', 'Zakroki z hantlami / sztangą', 'Glute Bridge ze sztangą', 'Odwodzenie nóg na maszynie (Abductor)', 'Uginanie nóg na maszynie leżąc na brzuchu'],
-            'Barki': ['Wyciskanie żołnierskie (Overhead Press)', 'Wyciskanie hantli nad głowę siedząc', 'Wyciskanie na maszynie (Shoulder Press)', 'Wznosy hantli bokiem (bok barku)', 'Wznosy hantli w opadzie tułowia (tył barku)', 'Odwodzenie ramion na maszynie (Reverse Pec Deck)', 'Face pull (wyciąg - tył barku)', 'Wznosy ramion ze sztangielkami w przód', 'Podciąganie sztangi wzdłuż tułowia'],
-            'Ramiona': ['Uginanie przedramion ze sztangą (biceps)', 'Uginanie przedramion z hantlami z supinacją', 'Uginanie hantlami chwytem młotkowym', 'Uginanie na modlitewniku', 'Uginanie ramion z linką wyciągu dolnego', 'Wyciskanie francuskie ze sztangą łamaną leżąc (triceps)', 'Wyciskanie wąskim chwytem na ławce poziomej', 'Prostowanie ramion na wyciągu (ściąganie sznura)', 'Wyciskanie hantla oburącz zza głowy siedząc', 'Pompki w podporze tyłem na ławce'],
-            'Brzuch': ['Allahy (brzuch na wyciągu klęcząc)', 'Wznosy kolan do klatki w zwisie na drążku', 'Wznosy prostych nóg w zwisie', 'Skrętne spięcia brzucha (allahy skośne)', 'Kółko (Ab Roller / Rollout)', 'Spięcia brzucha leżąc (Crunches)', 'Deska (Plank)', 'Allahy na maszynie'],
-            'Cardio': ['Bieżnia / Bieganie', 'Rower stacjonarny', 'Orbitrek / Maszyna eliptyczna'],
-            'Regeneracja': ['Odpoczynek całkowity', 'Lekkie cardio / spacer', 'Stretching', 'Rolowanie (foam roller)', 'Basen', 'Sauna', 'Joga regeneracyjna', 'Ćwiczenia mobilnościowe', 'Kąpiel solankowa']
+            'Klatka': ['Wyciskanie sztangi na ławce poziomej', 'Wyciskanie sztangi na ławce skośnej dodatniej', 'Wyciskanie hantli na ławce poziomej', 'Wyciskanie hantli na ławce skośnej dodatniej', 'Rozpiętki z hantlami', 'Rozpiętki na maszynie (Pec Deck)', 'Krzyżowanie linek wyciągu', 'Pompki na poręczach (Dipy)', 'Pompki klasyczne', 'Wyciskanie na maszynie (Hammer Strength)', 'Wyciskanie sztangi na ławce z głową w dół (Decline Bench Press)', 'Wyciskanie sztangi na ławce wąskim chwytem (Close-Grip Bench Press)', 'Wyciskanie hantli na ławce skośnej ujemnej (Decline Dumbbell Press)', 'Wyciskanie w maszynie na klatkę (Chest Press Machine)', 'Rozpiętki na ławce skośnej dodatniej (Incline Dumbbell Flyes)', 'Rozpiętki na wyciągu dolnym (Low Cable Fly)', 'Pullover hantlą leżąc (Dumbbell Pullover)', 'Pompki z obciążeniem (Weighted Push-Up)', 'Pompki na poręczach z obciążeniem (Weighted Dips)', 'Pompki diamentowe (Diamond Push-Up)'],
+            'Plecy': ['Martwy ciąg klasyczny', 'Martwy ciąg sumiasty', 'Wiosłowanie sztangą w opadzie tułowia', 'Wiosłowanie hantlem jednorącz o ławkę', 'Wiosłowanie na maszynie (Machine Row)', 'Ściąganie drążka wyciągu górnego do klatki', 'Ściąganie drążka z wyciągu dolnego do klatki', 'Wciąganie uchwytu wyciągu dolnego do brzucha', 'Podciąganie na drążku (nachwyt / podchwyt)', 'Szrugsy (wznosy barków) ze sztangą / hantlami', 'Wiosłowanie sztangą w podporze (Pendlay Row)', 'Wiosłowanie hantlem w opadzie tułowia (Dumbbell Bent-Over Row)', 'Wiosłowanie na maszynie T-Bar (T-Bar Row)', 'Wiosłowanie siedząc na wyciągu (Seated Cable Row)', 'Wiosłowanie w podporze klatką (Chest-Supported Row)', 'Ściąganie drążka wyciągu górnego podchwytem (Underhand Lat Pulldown)', 'Pullover na wyciągu górnym (Straight-Arm Pulldown)', 'Wiosłowanie w zwisie na drążku (Inverted Row)', 'Martwy ciąg z hex-bar (Trap Bar Deadlift)', 'Hiperekstensje (Back Extension)'],
+            'Nogi': ['Przysiady ze sztangą na plecach (Back Squat)', 'Przysiady przednie (Front Squat)', 'Wykroki z hantlami / sztangą', 'Martwy ciąg na prostych nogach (RDL / Stiff-leg)', 'Wypychanie ciężaru na suwnicy (Leg Press)', 'Uginanie nóg na maszynie leżąc na brzuchu', 'Uginanie nóg na maszynie siedząc (tył ud)', 'Prostowanie nóg siedząc (maszyna - czworogłowe)', 'Wspięcia na palce stojąc (łydki)', 'Wspięcia na palce siedząc', 'Wspięcia na palce na suwnicy', 'Przysiady goblet z hantlą (Goblet Squat)', 'Przysiady sumo ze sztangą (Sumo Squat)', 'Przysiady w maszynie Smitha (Smith Machine Squat)', 'Przysiady w maszynie (Hack Squat)', 'Good morning ze sztangą (Good Morning)', 'Wykroki w tył (Reverse Lunge)', 'Step-up na ławkę z hantlami (Dumbbell Step-Up)', 'Uginanie nóg stojąc na maszynie (Standing Leg Curl)', 'Nordic Curl (Nordic Hamstring Curl)', 'Wspięcia na palce w maszynie do łydek (Seated Calf Raise Machine)'],
+            'Posladki': ['Hip Thrust ze sztangą', 'Rumuński martwy ciąg (RDL)', 'Wypychanie ciężaru wysokimi stopami na suwnicy', 'Wznosy bioder na maszynie / mostki biodrowe', 'Przysiady bułgarskie (wersja na pośladek)', 'Zakroki z hantlami / sztangą', 'Glute Bridge ze sztangą', 'Odwodzenie nóg na maszynie (Abductor)', 'Uginanie nóg na maszynie leżąc na brzuchu', 'Hip Thrust z hantlą (Dumbbell Hip Thrust)', 'Hip Thrust na maszynie (Machine Hip Thrust)', 'Pull-Through na wyciągu dolnym (Cable Pull-Through)', 'Kickback na wyciągu dolnym (Cable Glute Kickback)', 'Kickback w podporze na czworakach (Donkey Kick)', 'Odwodzenie bioder z gumą (Banded Lateral Walk)', 'Wykroki w tył z hantlami (Dumbbell Reverse Lunge)'],
+            'Barki': ['Wyciskanie żołnierskie (Overhead Press)', 'Wyciskanie hantli nad głowę siedząc', 'Wyciskanie na maszynie (Shoulder Press)', 'Wznosy hantli bokiem (bok barku)', 'Wznosy hantli w opadzie tułowia (tył barku)', 'Odwodzenie ramion na maszynie (Reverse Pec Deck)', 'Face pull (wyciąg - tył barku)', 'Wznosy ramion ze sztangielkami w przód', 'Podciąganie sztangi wzdłuż tułowia', 'Arnold Press (Arnold Dumbbell Press)', 'Wznosy hantli bokiem na wyciągu (Cable Lateral Raise)', 'Wznosy hantli bokiem na maszynie (Machine Lateral Raise)', 'Wznosy na wyciągu w przód (Cable Front Raise)', 'Przyciąganie wyciągu do twarzy w opadzie (Rear Delt Cable Fly)', 'Upright Row na wyciągu (Cable Upright Row)'],
+            'Ramiona': ['Uginanie przedramion ze sztangą (biceps)', 'Uginanie przedramion z hantlami z supinacją', 'Uginanie hantlami chwytem młotkowym', 'Uginanie na modlitewniku', 'Uginanie ramion z linką wyciągu dolnego', 'Wyciskanie francuskie ze sztangą łamaną leżąc (triceps)', 'Wyciskanie wąskim chwytem na ławce poziomej', 'Prostowanie ramion na wyciągu (ściąganie sznura)', 'Wyciskanie hantla oburącz zza głowy siedząc', 'Pompki w podporze tyłem na ławce', 'Uginanie hantli siedząc (Seated Dumbbell Curl)', 'Uginanie koncentryczne (Concentration Curl)', 'Uginanie hantli na ławce skośnej (Incline Dumbbell Curl)', 'Uginanie na maszynie modlitewnik (Preacher Curl Machine)', 'Prostowanie ramion na wyciągu z prostym uchwytem (Straight Bar Pushdown)', 'Prostowanie ramion nad głową na wyciągu (Overhead Cable Triceps Extension)', 'Prostowanie ramion na maszynie (Triceps Extension Machine)', 'Dipy na maszynie wspomaganej (Assisted Dip Machine)'],
+            'Brzuch': ['Allahy (brzuch na wyciągu klęcząc)', 'Wznosy kolan do klatki w zwisie na drążku', 'Wznosy prostych nóg w zwisie', 'Skrętne spięcia brzucha (allahy skośne)', 'Kółko (Ab Roller / Rollout)', 'Spięcia brzucha leżąc (Crunches)', 'Deska (Plank)', 'Allahy na maszynie', 'Spięcia na wyciągu klęcząc (Cable Crunch)', 'Wznosy nóg na ławce skośnej (Decline Leg Raise)', 'Skręty z obciążeniem (Russian Twist)', 'Rowerek (Bicycle Crunch)', 'Martwy robak (Dead Bug)', 'Bok deski (Side Plank)', 'Antyrotacja na wyciągu (Pallof Press)', 'Hollow Hold (Hollow Body Hold)'],
+            'Przedramiona': ['Uginanie nadgarstków ze sztangą (Wrist Curl)', 'Odwrotne uginanie ze sztangą (Reverse Curl)', 'Odwrotne uginanie nadgarstków (Reverse Wrist Curl)', 'Uginanie nadgarstków z hantlami (Dumbbell Wrist Curl)', 'Wisy na drążku (Dead Hang)', 'Spacer farmera (Farmer\'s Carry)', 'Ściskanie piłki (Grip Squeeze)', 'Wspinaczka po linie (Rope Climb)'],
+            'Olimpijskie (dla zaawansowanych)': ['Rwanie sztangi (Snatch)', 'Podrzut sztangi (Clean and Jerk)', 'Podrzut sztangi z klatki (Power Clean)', 'Rwanie sztangi z wiszącej pozycji (Hang Power Snatch)', 'Wyciskanie z odbicia nóg (Push Press)', 'Ściąganie sztangi do pasa (High Pull)'],
+            'Cardio': ['Bieżnia / Bieganie', 'Rower stacjonarny', 'Orbitrek / Maszyna eliptyczna', 'Ergometr wioślarski (Rowing Machine)', 'Stepper (Stair Climber)', 'SkiErg (Ski Erg)', 'Rower powietrzny (Air Bike / Assault Bike)', 'Skakanka (Jump Rope)', 'Marsz na bieżni pod górkę (Incline Treadmill Walk)'],
+            'Regeneracja': ['Odpoczynek całkowity', 'Lekkie cardio / spacer', 'Stretching', 'Rolowanie (foam roller)', 'Basen', 'Sauna', 'Joga regeneracyjna', 'Ćwiczenia mobilnościowe', 'Kąpiel solankowa', 'Masaż (Massage)', 'Mobilność barków (Shoulder Mobility)', 'Rozciąganie dynamiczne (Dynamic Stretching)', 'Ćwiczenia oddechowe (Breathing Exercises)'],
         };
 
         let bazyCwiczen = {};
@@ -1021,12 +1075,17 @@
                 .replace(/"/g, '&quot;');
         }
 
+        function klasaKategorii(partia) {
+    const p = String(partia || '').trim().toLowerCase();
+    const stale = { 'klatka': 'kat-0', 'plecy': 'kat-1', 'nogi': 'kat-2', 'posladki': 'kat-3', 'pośladki': 'kat-3', 'barki': 'kat-4', 'ramiona': 'kat-5', 'brzuch': 'kat-6', 'cardio': 'kat-7', 'regeneracja': 'kat-8', 'przedramiona': 'kat-9' };
+    if (stale[p]) return stale[p];
+    if (p.indexOf('olimpijskie') === 0) return 'kat-10';
+    let h = 0;
+    for (let i = 0; i < p.length; i++) h = (h * 31 + p.charCodeAt(i)) >>> 0;
+    return 'kat-' + (h % 11);
+}
         function klasaOdznakiPartiiHistorii(partia) {
-            const p = String(partia || '').trim().toLowerCase();
-            if (p === 'cardio') return 'historia-partia-badge badge-cardio';
-            if (p === 'regeneracja') return 'historia-partia-badge badge-regen';
-            if (p === 'ramiona' || p === 'barki' || p === 'klatka') return 'historia-partia-badge badge-warm';
-            return 'historia-partia-badge';
+            return 'historia-partia-badge ' + klasaKategorii(partia);
         }
 
         function zaladujHistorieDnia() {
@@ -1557,6 +1616,7 @@
             if (tabEl) tabEl.classList.add('active');
             if(el) el.classList.add('active');
             if (nazwa === 'historia') inicjalizujSelectHistorii();
+            dzUstawTryb(nazwa);
             if (nazwa === 'grafik') { gzRenderGrafik(); gzSyncPobierz(false); }
             if (nazwa === 'dziennik') gzRenderKartaDzis();
         }
@@ -2342,7 +2402,7 @@
             const g = gzPobierz();
             if (!g) {
                 if (bezpiecznyOdczytStorage('grafik_ukryj_zachete', false)) { el.innerHTML = ''; return; }
-                el.innerHTML = `<div class="gz-zacheta" onclick="gzIdzDoGrafiku()"><div style="flex:1;"><b>📅 Dodaj swój grafik pracy</b><div style="font-size:0.82rem;color:var(--text-muted);margin-top:3px;">Praca na jedną, dwie lub trzy zmiany: zobacz, kiedy masz wolne okna na trening.</div></div><button class="gz-x" onclick="event.stopPropagation(); gzUkryjZachete()" aria-label="Ukryj">✕</button></div>`;
+                el.innerHTML = `<div class="gz-zacheta" onclick="gzIdzDoGrafiku()"><div style="flex:1;min-width:0;"><b>📅 Dodaj swój grafik pracy</b><div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">Zobacz wolne okna na trening.</div></div><button class="gz-x" onclick="event.stopPropagation(); gzUkryjZachete()" aria-label="Ukryj">✕</button></div>`;
                 return;
             }
             const iso = gzIso(new Date());
@@ -2352,10 +2412,10 @@
             const plan = g.plan[iso];
             const klasa = typ ? 'gz-' + typ : 'gz-w';
             let linia2;
-            if (plan) linia2 = '✅ Trening zaplanowany na ' + plan + '.';
-            else if (okna.length) linia2 = 'Wolne okno: ' + gzOknaTekst(okna) + '. Propozycja treningu: ' + sug + '.';
-            else linia2 = 'Dziś brak wolnego okna na trening.';
-            el.innerHTML = `<div class="gz-dzis ${klasa}" onclick="gzIdzDoGrafiku()"><div style="flex:1;"><b>Dziś: ${gzOpisZmiany(typ, g)}</b><div style="font-size:0.85rem;margin-top:4px;color:var(--text-main);">${linia2}</div></div><span style="font-size:1.2rem;">➔</span></div>`;
+            if (plan) linia2 = '✅ Trening o ' + plan + '.';
+            else if (okna.length) linia2 = 'Wolne: ' + gzOknaTekst(okna) + ' · trening ok. ' + sug;
+            else linia2 = 'Brak wolnego okna na trening.';
+            el.innerHTML = `<div class="gz-dzis ${klasa}" onclick="gzIdzDoGrafiku()"><div style="flex:1;min-width:0;"><b>Dziś: ${gzOpisZmiany(typ, g)}</b><div style="font-size:0.78rem;margin-top:2px;color:var(--text-main);">${linia2}</div></div><span style="font-size:1rem;">➔</span></div>`;
         }
         function gzUkryjZachete() {
             bezpiecznyZapisStorage('grafik_ukryj_zachete', true);
@@ -2409,15 +2469,11 @@
             const sug = gzPropozycja(okna, g);
             const plan = g.plan[iso];
             const nadp = g.nadpisania[iso] || '';
-            let h = `<h2 style="margin-bottom:8px;">${gzOpisDaty(gzParse(iso))}</h2>`;
-            h += `<div class="gz-pigulka gz-${typ}">${gzOpisZmiany(typ, g)}</div>`;
-            h += `<p style="font-size:0.9rem;margin:10px 0;">${okna.length ? 'Wolne okna na trening: <b>' + gzOknaTekst(okna) + '</b>' : 'Brak wolnego okna na trening (skróć trening lub zapas w ustawieniach).'}</p>`;
-            h += `<label>Godzina treningu:</label><input type="time" id="gz-plan-godz" value="${plan || sug || '18:00'}">`;
-            h += `<button onclick="gzZapiszPlan()">${plan ? '💾 Zmień godzinę treningu' : '🏋️ Zaplanuj trening'}</button>`;
-            if (plan) h += `<button class="menu-btn" style="margin-top:8px;justify-content:center;" onclick="gzUsunPlan()">Usuń plan treningu</button>`;
-            h += `<label style="margin-top:14px;">Zmiana w tym dniu:</label><select id="gz-nadpisz" onchange="gzNadpiszDzien(this.value)">`;
-            h += `<option value="">Zgodnie z grafikiem</option>`;
-            ['r', 'p', 'n', 'd', 'w'].forEach(k => { h += `<option value="${k}"${nadp === k ? ' selected' : ''}>${GZ_NAZWY[k]}</option>`; });
+            let h = `<div class="gz-wiersz-gora"><b>${gzOpisDaty(gzParse(iso))}</b><span class="gz-pigulka gz-${typ}">${gzOpisZmiany(typ, g)}</span></div>`;
+            h += `<div class="gz-okna">${okna.length ? 'Wolne okna: <b>' + gzOknaTekst(okna) + '</b>' : 'Brak wolnego okna na trening.'}</div>`;
+    h += `<label>Godzina treningu:</label><input type="time" id="gz-plan-godz" value="${plan || sug || '18:00'}"><div class="gz-wiersz"><button onclick="gzZapiszPlan()">${plan ? '💾 Zmień godzinę' : '🏋️ Zaplanuj trening'}</button>${plan ? '<button class="gz-x2" onclick="gzUsunPlan()" aria-label="Usuń plan treningu">✕</button>' : ''}</div>`;
+            h += `<select id="gz-nadpisz" onchange="gzNadpiszDzien(this.value)"><option value="">Zmiana: zgodnie z grafikiem</option>`;
+            ['r', 'p', 'n', 'd', 'w'].forEach(k => { h += `<option value="${k}"${nadp === k ? ' selected' : ''}>Zmiana: ${GZ_NAZWY[k]}</option>`; });
             h += `</select>`;
             el.innerHTML = h;
         }
@@ -2585,6 +2641,18 @@
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') gzSyncPobierz(false);
         });
+        
+        // --- Tryb statyczny dla Dziennika i Grafiku (bez przewijania strony) ---
+        function dzUstawWysokosc() {
+            const h = document.querySelector('header'), n = document.querySelector('.nav-bar');
+            const wys = window.innerHeight - (h ? h.offsetHeight : 0) - (n ? n.offsetHeight : 0) - 16;
+            document.documentElement.style.setProperty('--dz-wys', Math.max(300, wys) + 'px');
+        }
+        function dzUstawTryb(nazwa) {
+            document.body.classList.toggle('dz-static', nazwa === 'dziennik' || nazwa === 'grafik');
+            dzUstawWysokosc();
+        }
+        window.addEventListener('resize', dzUstawWysokosc);
         // ===== GRAFIK END =====
         
     </script>

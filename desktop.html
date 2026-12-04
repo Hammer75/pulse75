@@ -101,6 +101,49 @@
         @media (max-width: 560px) {
             .sub-plans-grid { grid-template-columns: 1fr; }
         }
+            /* ===== GRAFIK ===== */
+        .gz-r { background: #16304d; color: #8fc1ff; }
+        .gz-p { background: #47330f; color: #ffc766; }
+        .gz-n { background: #2d2650; color: #b9a9ff; }
+        .gz-d { background: #10382f; color: #7fe0bd; }
+        .gz-w { background: #232323; color: #a0a0a0; }
+        .gz-siatka { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+        .gz-dni-tyg { text-align: center; font-size: 0.75rem; color: var(--text-muted); margin-bottom: 4px; }
+        .gz-dzien { min-height: 44px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.9rem; cursor: pointer; border: 1.5px solid transparent; }
+        .gz-dzien.gz-dzis-obw { border-color: #ffffff; }
+        .gz-dzien.gz-wybrany { box-shadow: 0 0 0 2px var(--primary); }
+        .gz-kropka { display: block; width: 5px; height: 5px; border-radius: 50%; background: currentColor; margin-top: 3px; }
+        .gz-legenda { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+        .gz-legenda span { font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; }
+        .gz-pigulka { display: inline-block; padding: 6px 12px; border-radius: 8px; font-size: 0.9rem; font-weight: bold; }
+        .gz-dzis { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; margin-bottom: 15px; cursor: pointer; border: 1px solid var(--border); }
+        .gz-zacheta { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 10px; margin-bottom: 15px; cursor: pointer; background: var(--card-bg); border: 1px dashed var(--border); font-size: 0.92rem; }
+        .gz-x { width: auto; background: none; border: none; color: var(--text-muted); padding: 4px 8px; font-size: 1rem; }
+        .gz-nav-btn { width: 44px; background: #2a2a2a; border: 1px solid var(--border); padding: 8px; }
+
+        /* ===== GRAFIK (desktop) ===== */
+        .gz-desk { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 15px; align-items: start; }
+        .gz-desk .card { margin-bottom: 0; }
+        #tab-grafik .card { max-width: 900px; }
+        #gz-widok-ustawienia .card { max-width: 640px; }
+        .menu-btn { background-color: #2a2a2a; color: white; border: 1px solid var(--border); padding: 12px; width: 100%; border-radius: 6px; font-size: 0.95rem; font-weight: bold; cursor: pointer; }
+        .gz-desk .gz-x2 { width: 40px; background: #2a2a2a; border: 1px solid var(--border); }
+        .gz-dzien { min-height: 34px; font-size: 0.85rem; }
+        .gz-kropka { width: 4px; height: 4px; margin-top: 1px; }
+        .gz-legenda { margin-top: 8px; gap: 4px; }
+        .gz-legenda span { font-size: 0.7rem; padding: 2px 6px; }
+        .gz-nav-btn { width: 40px; padding: 6px; }
+        .gz-wiersz-gora { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 2px; font-size: 0.95rem; }
+        .gz-pigulka { font-size: 0.75rem; padding: 3px 8px; }
+        .gz-okna { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 6px; }
+        .gz-okna b { color: var(--text-main); }
+        .gz-wiersz { display: grid; grid-template-columns: 1fr auto; gap: 6px; margin-top: 6px; }
+        .gz-wiersz button { padding: 8px; font-size: 0.9rem; }
+        .gz-x2 { width: 40px; background: #2a2a2a; border: 1px solid var(--border); }
+        /* ===== KOLORY KATEGORII (stałe) ===== */
+        .kat-0 { color: #ff8787; } .kat-1 { color: #8fc1ff; } .kat-2 { color: #8ce99a; } .kat-3 { color: #f783ac; }
+        .kat-4 { color: #ffc766; } .kat-5 { color: #e6e05c; } .kat-6 { color: #63e6be; } .kat-7 { color: #66d9e8; }
+        .kat-8 { color: #d0bfff; } .kat-9 { color: #c0eb75; } .kat-10 { color: #9aa5ff; }
     </style>
 </head>
 <body>
@@ -214,6 +257,7 @@
             <button class="nav-item" onclick="zmienZakladke('analiza', this)">📈 Analiza i Wykresy</button>
             <button class="nav-item" onclick="zmienZakladke('cele', this)">🎯 Wizualizacja Celów</button>
             <button class="nav-item" onclick="zmienZakladke('baza', this)">🏋️ Baza Ćwiczeń</button>
+            <button class="nav-item" onclick="zmienZakladke('grafik', this)">📅 Grafik pracy</button>
             <button class="nav-item" onclick="zmienZakladke('instrukcja', this)">📖 Instrukcja Obsługi</button>
         </div>
 
@@ -467,6 +511,63 @@
                 </div>
             </div>
 
+<!-- ZAKŁADKA GRAFIK -->
+            <div id="tab-grafik" class="tab-content">
+                <div id="gz-widok-kalendarz">
+                <div class="gz-desk">
+                    <div class="card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+                            <button class="gz-nav-btn" onclick="gzZmienMiesiac(-1)" aria-label="Poprzedni miesiąc">◀</button>
+                            <h2 id="gz-miesiac-tytul" style="margin:0;flex:1;text-align:center;">Grafik</h2>
+                            <button class="gz-nav-btn" onclick="gzZmienMiesiac(1)" aria-label="Następny miesiąc">▶</button>
+                            <button class="gz-nav-btn" onclick="gzPokazUstawienia()" aria-label="Ustawienia grafiku">⚙️</button>
+                        </div>
+                        <div class="gz-siatka gz-dni-tyg"><div>pn</div><div>wt</div><div>śr</div><div>cz</div><div>pt</div><div>sb</div><div>nd</div></div>
+                        <div class="gz-siatka" id="gz-siatka"></div>
+                        <div class="gz-legenda">
+                            <span class="gz-r">Rano</span><span class="gz-p">Popołudnie</span><span class="gz-n">Noc</span><span class="gz-d">Dzień</span><span class="gz-w">Wolne</span>
+                            <span style="color:var(--text-muted);">● trening</span>
+                        </div>
+                    </div>
+                    <div class="card" id="gz-szczegoly"></div>
+                </div>
+                </div>
+
+                <div id="gz-widok-ustawienia" style="display:none;">
+                    <div class="card">
+                        <h2>Twój grafik pracy</h2>
+                        <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0;">Na tej podstawie aplikacja pokaże wolne okna na trening. Grafik zapisuje się na tym urządzeniu.</p>
+                        <label>System pracy:</label>
+                        <select id="gz-system" onchange="gzZmienSystemUI()">
+                            <option value="">Wybierz...</option>
+                            <option value="stala">Jedna zmiana (pn–pt)</option>
+                            <option value="dwie">Dwie zmiany (tygodniami rano i popołudnie)</option>
+                            <option value="trzy">Trzy zmiany (tygodniami rano, popołudnie, noc)</option>
+                            <option value="d12">12 godzin: 2 dni, 2 noce, 4 wolne</option>
+                            <option value="wlasny">Własny cykl</option>
+                        </select>
+                        <div id="gz-cykl-box" style="display:none;">
+                            <label>Własny cykl:</label>
+                            <input type="text" id="gz-cykl" placeholder="np. R R P P N N W W">
+                            <p style="font-size:0.8rem; color:var(--text-muted); margin-top:-6px;">R = rano, P = popołudnie, N = noc, D = dzień, W = wolne. Jeden znak to jeden dzień, cykl się powtarza.</p>
+                        </div>
+                        <label id="gz-start-label">Pierwszy dzień cyklu:</label>
+                        <input type="date" id="gz-start">
+                        <label>Godziny zmian (od / do):</label>
+                        <div id="gz-godz-box"></div>
+                        <label>Długość treningu (minuty):</label>
+                        <input type="number" id="gz-dltr" min="20" max="240" value="75">
+                        <label>Zapas przed i po pracy (minuty):</label>
+                        <input type="number" id="gz-bufor" min="0" max="240" value="60">
+                        <label>Sen po nocnej zmianie (godziny):</label>
+                        <input type="number" id="gz-sen" min="0" max="12" step="0.5" value="7">
+                        <button onclick="gzZapiszUstawienia()">💾 Zapisz grafik</button>
+                        <button id="gz-btn-anuluj" class="menu-btn" style="margin-top:10px; justify-content:center;" onclick="gzAnulujUstawienia()">Anuluj</button>
+                        <button id="gz-btn-usun" class="menu-btn" style="margin-top:10px; justify-content:center; border-color:#5a2222;" onclick="gzUsunGrafik()">Usuń grafik</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- 5. ZAKŁADKA INSTRUKCJA -->
             <div id="tab-instrukcja" class="tab-content">
                 <div class="card">
@@ -490,7 +591,7 @@
                         </p>
 
                         <h3 style="color: var(--primary); font-size: 1.05rem; margin-top: 20px;">1. 📊 Historia (Rejestracja i Historia Dnia)</h3>
-                        <p>Główny ekran roboczy służący do dodawania nowych serii treningowych oraz przeglądania i modyfikowania wpisów z dowolnego dnia.</p>
+                        <p>Główny ekran roboczy służący do dodawania nowych serii treningowych oraz przeglądania i modyfikowania wpisów z dowolnego dnia. Każda kategoria ma stały kolor, dzięki czemu partie łatwo odróżnić.</p>
                         <p>
                         • <b>Data treningu / przeglądu:</b> Pozwala wybrać bieżącą lub dowolną historyczną datę treningu.<br>
                         • <b>Kieszeń podglądu dnia (Accordion):</b> Pasek informujący o liczbie zapisanych serii w wybranym dniu. Po kliknięciu rozwija listę wszystkich wpisów z tego dnia, umożliwiając ich natychmiastową <b>edycję</b> (poprawa ciężaru, powtórzeń, serii, RIR lub ćwiczenia) oraz <b>usunięcie</b> z bazy danych.<br>
@@ -510,10 +611,20 @@
                         • <b>Tabela historii ćwiczenia:</b> Zestawienie wszystkich zarejestrowanych serii dla wybranego ćwiczenia w wybranym okresie.
                         </p>
 
-                        <h3 style="color: var(--primary); font-size: 1.05rem; margin-top: 20px;">3. 🎯 Wizualizacja Celów (1RM)</h3>
+                        <h3 style="color: var(--primary); font-size: 1rem; margin-top: 15px;">3. 📅 Grafik pracy</h3>
+                        <p>Grafik pracy znajdziesz w panelu bocznym. Pokazuje, kiedy w Twoim cyklu pracy masz wolne okna na trening. Kalendarz jest po lewej stronie, szczegóły wybranego dnia po prawej.</p>
+                        <p>
+                        • <b>Ustawienia (⚙️ w nagłówku kalendarza):</b> system pracy (jedna zmiana, dwie, trzy, 12 godzin albo własny cykl zapisany literami R, P, N, D, W), data startu cyklu, godziny zmian, długość treningu, zapas przed i po pracy oraz sen po nocce.<br>
+                        • <b>Kalendarz:</b> kolory oznaczają zmiany, a kropka zaplanowany trening. Kliknij dzień, aby zobaczyć wolne okna, ustawić godzinę treningu albo zmienić zmianę w tym dniu.<br>
+                        • <b>Synchronizacja:</b> grafik jest zapisany na Twoim koncie i dostępny także w wersji mobilnej. Przy zmianach w dwóch miejscach obowiązuje ostatni zapis.<br>
+                        • <b>Tryb DEMO:</b> pokazuje przykładowy grafik. Nie jest on zapisywany ani synchronizowany. Po aktywacji subskrypcji zobaczysz własny grafik.<br>
+                        • <b>Uwaga:</b> propozycje godzin są orientacyjne i nie są poradą medyczną. Przy pracy nocnej dbaj o sen i regenerację.
+                        </p>
+
+                        <h3 style="color: var(--primary); font-size: 1.05rem; margin-top: 20px;">4. 🎯 Wizualizacja Celów (1RM)</h3>
                         <p>Moduł wyznaczania i śledzenia długoterminowych celów siłowych oraz wytrzymałościowych, w pełni zsynchronizowany z bazą danych w chmurze (a w trybie demo działający na przykładowych celach i danych).</p>
 
-                        <h3 style="color: var(--primary); font-size: 1.05rem; margin-top: 20px;">4. 🏋️ Baza Ćwiczeń</h3>
+                        <h3 style="color: var(--primary); font-size: 1.05rem; margin-top: 20px;">5. 🏋️ Baza Ćwiczeń</h3>
                         <p>Narzędzie do zarządzania słownikiem treningowym. Umożliwia przeglądanie ćwiczeń przypisanych do poszczególnych partii, dodawanie własnych pozycji do wybranej kategorii, edytowanie oraz usuwanie ćwiczeń, a także tworzenie nowych kategorii treningowych.</p>
                     </div>
                 </div>
@@ -569,6 +680,7 @@
             if (elInput) elInput.value = isoData;
 
             inicjalizujPoZalogowaniu();
+            gzSyncPobierz(true);
         });
 
         function inicjalizujPrzyciskSubskrypcji() {
@@ -988,15 +1100,17 @@
         }
 
         const domyslnaBazaCwiczen = {
-            'Klatka': ['Wyciskanie sztangi na ławce poziomej', 'Wyciskanie sztangi na ławce skośnej dodatniej', 'Wyciskanie hantli na ławce poziomej', 'Wyciskanie hantli na ławce skośnej dodatniej', 'Rozpiętki z hantlami', 'Rozpiętki na maszynie (Pec Deck)', 'Krzyżowanie linek wyciągu', 'Pompki na poręczach (Dipy)', 'Pompki klasyczne', 'Wyciskanie na maszynie (Hammer Strength)'],
-            'Plecy': ['Martwy ciąg klasyczny', 'Martwy ciąg sumiasty', 'Wiosłowanie sztangą w opadzie tułowia', 'Wiosłowanie hantlem jednorącz o ławkę', 'Wiosłowanie na maszynie (Machine Row)', 'Ściąganie drążka wyciągu górnego do klatki', 'Ściąganie drążka z wyciągu dolnego do klatki', 'Wciąganie uchwytu wyciągu dolnego do brzucha', 'Podciąganie na drążku (nachwyt / podchwyt)', 'Szrugsy (wznosy barków) ze sztangą / hantlami'],
-            'Nogi': ['Przysiady ze sztangą na plecach (Back Squat)', 'Przysiady przednie (Front Squat)', 'Wykroki z hantlami / sztangą', 'Martwy ciąg na prostych nogach (RDL / Stiff-leg)', 'Wypychanie ciężaru na suwnicy (Leg Press)', 'Uginanie nóg na maszynie leżąc na brzuchu', 'Uginanie nóg na maszynie siedząc (tył ud)', 'Prostowanie nóg siedząc (maszyna - czworogłowe)', 'Wspięcia na palce stojąc (łydki)', 'Wspięcia na palce siedząc', 'Wspięcia na palce na suwnicy'],
-            'Posladki': ['Hip Thrust ze sztangą', 'Rumuński martwy ciąg (RDL)', 'Wypychanie ciężaru wysokimi stopami na suwnicy', 'Wznosy bioder na maszynie / mostki biodrowe', 'Przysiady bułgarskie (wersja na pośladek)', 'Zakroki z hantlami / sztangą', 'Glute Bridge ze sztangą', 'Odwodzenie nóg na maszynie (Abductor)', 'Uginanie nóg na maszynie leżąc na brzuchu'],
-            'Barki': ['Wyciskanie żołnierskie (Overhead Press)', 'Wyciskanie hantli nad głowę siedząc', 'Wyciskanie na maszynie (Shoulder Press)', 'Wznosy hantli bokiem (bok barku)', 'Wznosy hantli w opadzie tułowia (tył barku)', 'Odwodzenie ramion na maszynie (Reverse Pec Deck)', 'Face pull (wyciąg - tył barku)', 'Wznosy ramion ze sztangielkami w przód', 'Podciąganie sztangi wzdłuż tułowia'],
-            'Ramiona': ['Uginanie przedramion ze sztangą (biceps)', 'Uginanie przedramion z hantlami z supinacją', 'Uginanie hantlami chwytem młotkowym', 'Uginanie na modlitewniku', 'Uginanie ramion z linką wyciągu dolnego', 'Wyciskanie francuskie ze sztangą łamaną leżąc (triceps)', 'Wyciskanie wąskim chwytem na ławce poziomej', 'Prostowanie ramion na wyciągu (ściąganie sznura)', 'Wyciskanie hantla oburącz zza głowy siedząc', 'Pompki w podporze tyłem na ławce'],
-            'Brzuch': ['Allahy (brzuch na wyciągu klęcząc)', 'Wznosy kolan do klatki w zwisie na drążku', 'Wznosy prostych nóg w zwisie', 'Skrętne spięcia brzucha (allahy skośne)', 'Kółko (Ab Roller / Rollout)', 'Spięcia brzucha leżąc (Crunches)', 'Deska (Plank)', 'Allahy na maszynie'],
-            'Cardio': ['Bieżnia / Bieganie', 'Rower stacjonarny', 'Orbitrek / Maszyna eliptyczna'],
-            'Regeneracja': ['Odpoczynek całkowity', 'Lekkie cardio / spacer', 'Stretching', 'Rolowanie (foam roller)', 'Basen', 'Sauna', 'Joga regeneracyjna', 'Ćwiczenia mobilnościowe', 'Kąpiel solankowa']
+            'Klatka': ['Wyciskanie sztangi na ławce poziomej', 'Wyciskanie sztangi na ławce skośnej dodatniej', 'Wyciskanie hantli na ławce poziomej', 'Wyciskanie hantli na ławce skośnej dodatniej', 'Rozpiętki z hantlami', 'Rozpiętki na maszynie (Pec Deck)', 'Krzyżowanie linek wyciągu', 'Pompki na poręczach (Dipy)', 'Pompki klasyczne', 'Wyciskanie na maszynie (Hammer Strength)', 'Wyciskanie sztangi na ławce z głową w dół (Decline Bench Press)', 'Wyciskanie sztangi na ławce wąskim chwytem (Close-Grip Bench Press)', 'Wyciskanie hantli na ławce skośnej ujemnej (Decline Dumbbell Press)', 'Wyciskanie w maszynie na klatkę (Chest Press Machine)', 'Rozpiętki na ławce skośnej dodatniej (Incline Dumbbell Flyes)', 'Rozpiętki na wyciągu dolnym (Low Cable Fly)', 'Pullover hantlą leżąc (Dumbbell Pullover)', 'Pompki z obciążeniem (Weighted Push-Up)', 'Pompki na poręczach z obciążeniem (Weighted Dips)', 'Pompki diamentowe (Diamond Push-Up)'],
+            'Plecy': ['Martwy ciąg klasyczny', 'Martwy ciąg sumiasty', 'Wiosłowanie sztangą w opadzie tułowia', 'Wiosłowanie hantlem jednorącz o ławkę', 'Wiosłowanie na maszynie (Machine Row)', 'Ściąganie drążka wyciągu górnego do klatki', 'Ściąganie drążka z wyciągu dolnego do klatki', 'Wciąganie uchwytu wyciągu dolnego do brzucha', 'Podciąganie na drążku (nachwyt / podchwyt)', 'Szrugsy (wznosy barków) ze sztangą / hantlami', 'Wiosłowanie sztangą w podporze (Pendlay Row)', 'Wiosłowanie hantlem w opadzie tułowia (Dumbbell Bent-Over Row)', 'Wiosłowanie na maszynie T-Bar (T-Bar Row)', 'Wiosłowanie siedząc na wyciągu (Seated Cable Row)', 'Wiosłowanie w podporze klatką (Chest-Supported Row)', 'Ściąganie drążka wyciągu górnego podchwytem (Underhand Lat Pulldown)', 'Pullover na wyciągu górnym (Straight-Arm Pulldown)', 'Wiosłowanie w zwisie na drążku (Inverted Row)', 'Martwy ciąg z hex-bar (Trap Bar Deadlift)', 'Hiperekstensje (Back Extension)'],
+            'Nogi': ['Przysiady ze sztangą na plecach (Back Squat)', 'Przysiady przednie (Front Squat)', 'Wykroki z hantlami / sztangą', 'Martwy ciąg na prostych nogach (RDL / Stiff-leg)', 'Wypychanie ciężaru na suwnicy (Leg Press)', 'Uginanie nóg na maszynie leżąc na brzuchu', 'Uginanie nóg na maszynie siedząc (tył ud)', 'Prostowanie nóg siedząc (maszyna - czworogłowe)', 'Wspięcia na palce stojąc (łydki)', 'Wspięcia na palce siedząc', 'Wspięcia na palce na suwnicy', 'Przysiady goblet z hantlą (Goblet Squat)', 'Przysiady sumo ze sztangą (Sumo Squat)', 'Przysiady w maszynie Smitha (Smith Machine Squat)', 'Przysiady w maszynie (Hack Squat)', 'Good morning ze sztangą (Good Morning)', 'Wykroki w tył (Reverse Lunge)', 'Step-up na ławkę z hantlami (Dumbbell Step-Up)', 'Uginanie nóg stojąc na maszynie (Standing Leg Curl)', 'Nordic Curl (Nordic Hamstring Curl)', 'Wspięcia na palce w maszynie do łydek (Seated Calf Raise Machine)'],
+            'Posladki': ['Hip Thrust ze sztangą', 'Rumuński martwy ciąg (RDL)', 'Wypychanie ciężaru wysokimi stopami na suwnicy', 'Wznosy bioder na maszynie / mostki biodrowe', 'Przysiady bułgarskie (wersja na pośladek)', 'Zakroki z hantlami / sztangą', 'Glute Bridge ze sztangą', 'Odwodzenie nóg na maszynie (Abductor)', 'Uginanie nóg na maszynie leżąc na brzuchu', 'Hip Thrust z hantlą (Dumbbell Hip Thrust)', 'Hip Thrust na maszynie (Machine Hip Thrust)', 'Pull-Through na wyciągu dolnym (Cable Pull-Through)', 'Kickback na wyciągu dolnym (Cable Glute Kickback)', 'Kickback w podporze na czworakach (Donkey Kick)', 'Odwodzenie bioder z gumą (Banded Lateral Walk)', 'Wykroki w tył z hantlami (Dumbbell Reverse Lunge)'],
+            'Barki': ['Wyciskanie żołnierskie (Overhead Press)', 'Wyciskanie hantli nad głowę siedząc', 'Wyciskanie na maszynie (Shoulder Press)', 'Wznosy hantli bokiem (bok barku)', 'Wznosy hantli w opadzie tułowia (tył barku)', 'Odwodzenie ramion na maszynie (Reverse Pec Deck)', 'Face pull (wyciąg - tył barku)', 'Wznosy ramion ze sztangielkami w przód', 'Podciąganie sztangi wzdłuż tułowia', 'Arnold Press (Arnold Dumbbell Press)', 'Wznosy hantli bokiem na wyciągu (Cable Lateral Raise)', 'Wznosy hantli bokiem na maszynie (Machine Lateral Raise)', 'Wznosy na wyciągu w przód (Cable Front Raise)', 'Przyciąganie wyciągu do twarzy w opadzie (Rear Delt Cable Fly)', 'Upright Row na wyciągu (Cable Upright Row)'],
+            'Ramiona': ['Uginanie przedramion ze sztangą (biceps)', 'Uginanie przedramion z hantlami z supinacją', 'Uginanie hantlami chwytem młotkowym', 'Uginanie na modlitewniku', 'Uginanie ramion z linką wyciągu dolnego', 'Wyciskanie francuskie ze sztangą łamaną leżąc (triceps)', 'Wyciskanie wąskim chwytem na ławce poziomej', 'Prostowanie ramion na wyciągu (ściąganie sznura)', 'Wyciskanie hantla oburącz zza głowy siedząc', 'Pompki w podporze tyłem na ławce', 'Uginanie hantli siedząc (Seated Dumbbell Curl)', 'Uginanie koncentryczne (Concentration Curl)', 'Uginanie hantli na ławce skośnej (Incline Dumbbell Curl)', 'Uginanie na maszynie modlitewnik (Preacher Curl Machine)', 'Prostowanie ramion na wyciągu z prostym uchwytem (Straight Bar Pushdown)', 'Prostowanie ramion nad głową na wyciągu (Overhead Cable Triceps Extension)', 'Prostowanie ramion na maszynie (Triceps Extension Machine)', 'Dipy na maszynie wspomaganej (Assisted Dip Machine)'],
+            'Brzuch': ['Allahy (brzuch na wyciągu klęcząc)', 'Wznosy kolan do klatki w zwisie na drążku', 'Wznosy prostych nóg w zwisie', 'Skrętne spięcia brzucha (allahy skośne)', 'Kółko (Ab Roller / Rollout)', 'Spięcia brzucha leżąc (Crunches)', 'Deska (Plank)', 'Allahy na maszynie', 'Spięcia na wyciągu klęcząc (Cable Crunch)', 'Wznosy nóg na ławce skośnej (Decline Leg Raise)', 'Skręty z obciążeniem (Russian Twist)', 'Rowerek (Bicycle Crunch)', 'Martwy robak (Dead Bug)', 'Bok deski (Side Plank)', 'Antyrotacja na wyciągu (Pallof Press)', 'Hollow Hold (Hollow Body Hold)'],
+            'Przedramiona': ['Uginanie nadgarstków ze sztangą (Wrist Curl)', 'Odwrotne uginanie ze sztangą (Reverse Curl)', 'Odwrotne uginanie nadgarstków (Reverse Wrist Curl)', 'Uginanie nadgarstków z hantlami (Dumbbell Wrist Curl)', 'Wisy na drążku (Dead Hang)', 'Spacer farmera (Farmer\'s Carry)', 'Ściskanie piłki (Grip Squeeze)', 'Wspinaczka po linie (Rope Climb)'],
+            'Olimpijskie (dla zaawansowanych)': ['Rwanie sztangi (Snatch)', 'Podrzut sztangi (Clean and Jerk)', 'Podrzut sztangi z klatki (Power Clean)', 'Rwanie sztangi z wiszącej pozycji (Hang Power Snatch)', 'Wyciskanie z odbicia nóg (Push Press)', 'Ściąganie sztangi do pasa (High Pull)'],
+            'Cardio': ['Bieżnia / Bieganie', 'Rower stacjonarny', 'Orbitrek / Maszyna eliptyczna', 'Ergometr wioślarski (Rowing Machine)', 'Stepper (Stair Climber)', 'SkiErg (Ski Erg)', 'Rower powietrzny (Air Bike / Assault Bike)', 'Skakanka (Jump Rope)', 'Marsz na bieżni pod górkę (Incline Treadmill Walk)'],
+            'Regeneracja': ['Odpoczynek całkowity', 'Lekkie cardio / spacer', 'Stretching', 'Rolowanie (foam roller)', 'Basen', 'Sauna', 'Joga regeneracyjna', 'Ćwiczenia mobilnościowe', 'Kąpiel solankowa', 'Masaż (Massage)', 'Mobilność barków (Shoulder Mobility)', 'Rozciąganie dynamiczne (Dynamic Stretching)', 'Ćwiczenia oddechowe (Breathing Exercises)'],
         };
 
         let bazyCwiczen = JSON.parse(JSON.stringify(domyslnaBazaCwiczen));
@@ -1159,7 +1273,7 @@
                 } else if (w.partia === 'Regeneracja') {
                     opis = `🔋 <b>${esc(w.cwiczenie)}</b>`;
                 } else {
-                    opis = `💪 [<b>${esc(w.partia)}</b>] ${esc(w.cwiczenie)} (Seria ${w.seria || 1}) — ${w.ciezar || 0} kg x ${w.powt || 0} ${w.rir ? `(RIR ${esc(w.rir)})` : ''} [1RM: ${w.onerm || 0}kg]`;
+                    opis = `💪 [<b class="${klasaKategorii(w.partia)}">${esc(w.partia)}</b>] ${esc(w.cwiczenie)} (Seria ${w.seria || 1}) — ${w.ciezar || 0} kg x ${w.powt || 0} ${w.rir ? `(RIR ${esc(w.rir)})` : ''} [1RM: ${w.onerm || 0}kg]`;
                 }
 
                 html += `
@@ -1715,6 +1829,7 @@
                 });
             }
             if (nazwa === 'baza') odswiezPanelBazy();
+            if (nazwa === 'grafik') { gzRenderGrafik(); gzSyncPobierz(false); }
         }
 
         function inicjalizujListeCelow() {
@@ -2551,6 +2666,393 @@
         function otworzKontakt() {
             window.location.href = `mailto:h75@onet.eu?subject=Pulse75%20-%20Zgłoszenie%20błędu`;
         }
+    
+        // ===== GRAFIK START =====
+        const GZ_NAZWY = { r: 'Rano', p: 'Popołudnie', n: 'Noc', d: 'Dzień', w: 'Wolne' };
+        const GZ_SYSTEMY = {
+            stala: { nazwa: 'Jedna zmiana (pn–pt)', cykl: 'dddddww', tyg: true },
+            dwie: { nazwa: 'Dwie zmiany (tygodniami rano i popołudnie)', cykl: 'rrrrrwwpppppww', tyg: true },
+            trzy: { nazwa: 'Trzy zmiany (tygodniami rano, popołudnie, noc)', cykl: 'rrrrrwwpppppwwnnnnnww', tyg: true },
+            d12: { nazwa: '12 godzin: 2 dni, 2 noce, 4 wolne', cykl: 'ddnnwwww', tyg: false },
+            wlasny: { nazwa: 'Własny cykl', cykl: null, tyg: false }
+        };
+        const GZ_GODZ_DOMYSLNE = { r: ['06:00', '14:00'], p: ['14:00', '22:00'], n: ['22:00', '06:00'], d: ['08:00', '16:00'] };
+        const GZ_MIESIACE = ['Styczeń','Luty','Marzec','Kwiecień','Maj','Czerwiec','Lipiec','Sierpień','Wrzesień','Październik','Listopad','Grudzień'];
+        const GZ_DNI_DLUGIE = ['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'];
+        const GZ_MIESIACE_DOP = ['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','września','października','listopada','grudnia'];
+        let gzWybrany = null;
+        let gzMiesiac = null;
+        
+        function gzIso(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+        function gzParse(s) { const p = s.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+        function gzRoznicaDni(a, b) {
+            const x = gzParse(a), y = gzParse(b);
+            return Math.round((Date.UTC(x.getFullYear(), x.getMonth(), x.getDate()) - Date.UTC(y.getFullYear(), y.getMonth(), y.getDate())) / 86400000);
+        }
+        function gzPoniedzialek(d) { const w = (d.getDay() + 6) % 7; return new Date(d.getFullYear(), d.getMonth(), d.getDate() - w); }
+        function gzMin(h) { const a = String(h).split(':'); return (parseInt(a[0], 10) || 0) * 60 + (parseInt(a[1], 10) || 0); }
+        function gzGodz(m) { m = Math.max(0, Math.round(m)); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }
+        
+        function klasaKategorii(partia) {
+    const p = String(partia || '').trim().toLowerCase();
+    const stale = { 'klatka': 'kat-0', 'plecy': 'kat-1', 'nogi': 'kat-2', 'posladki': 'kat-3', 'pośladki': 'kat-3', 'barki': 'kat-4', 'ramiona': 'kat-5', 'brzuch': 'kat-6', 'cardio': 'kat-7', 'regeneracja': 'kat-8', 'przedramiona': 'kat-9' };
+    if (stale[p]) return stale[p];
+    if (p.indexOf('olimpijskie') === 0) return 'kat-10';
+    let h = 0;
+    for (let i = 0; i < p.length; i++) h = (h * 31 + p.charCodeAt(i)) >>> 0;
+    return 'kat-' + (h % 11);
+}
+let gzDemoStan = null;
+function gzPrzykladowyGrafik() {
+    const dzis = new Date();
+    const start = gzPoniedzialek(new Date(dzis.getFullYear(), dzis.getMonth(), dzis.getDate() - 14));
+    const g = { system: 'trzy', start: gzIso(start), cykl: null, godz: JSON.parse(JSON.stringify(GZ_GODZ_DOMYSLNE)), nadpisania: {}, plan: {}, dlTr: 75, bufor: 60, sen: 7, przyklad: true };
+    let licz = 0;
+    for (let i = 0; i <= 10 && licz < 2; i++) {
+        const iso = gzIso(new Date(dzis.getFullYear(), dzis.getMonth(), dzis.getDate() + i));
+        const typ = gzTyp(iso, g);
+        if (typ && typ !== 'w') { g.plan[iso] = gzPropozycja(gzOkna(iso, g), g) || '18:00'; licz++; }
+    }
+    return g;
+}
+function gzPobierz() {
+    if (isDemoMode) {
+        if (!gzDemoStan) gzDemoStan = gzPrzykladowyGrafik();
+        const k = JSON.parse(JSON.stringify(gzDemoStan));
+        return (!k || k.usuniety || !k.system) ? null : k;
+    }
+    const g = bezpiecznyOdczytStorage('grafik', null);
+            if (!g || typeof g !== 'object' || g.usuniety || !g.system || !g.start) return null;
+            if (!g.godz) g.godz = JSON.parse(JSON.stringify(GZ_GODZ_DOMYSLNE));
+            if (!g.nadpisania) g.nadpisania = {};
+            if (!g.plan) g.plan = {};
+            if (!g.dlTr) g.dlTr = 75;
+            if (g.bufor === undefined) g.bufor = 60;
+            if (g.sen === undefined) g.sen = 7;
+            return g;
+        }
+        function gzZapisz(g) {
+    if (isDemoMode) { gzDemoStan = JSON.parse(JSON.stringify(g)); return; }
+    g.zmieniono = new Date().toISOString();
+            bezpiecznyZapisStorage('grafik', g);
+            gzKolejkujWysylke();
+        }
+        
+        function gzCykl(g) {
+            if (g.system === 'wlasny') return g.cykl || null;
+            const s = GZ_SYSTEMY[g.system];
+            return s ? s.cykl : null;
+        }
+        function gzTyp(iso, g) {
+            if (g.nadpisania && g.nadpisania[iso]) return g.nadpisania[iso];
+            const c = gzCykl(g);
+            if (!c) return null;
+            const n = gzRoznicaDni(iso, g.start);
+            return c[((n % c.length) + c.length) % c.length];
+        }
+        function gzPrzedzial(typ, g) {
+            const h = g.godz && g.godz[typ];
+            if (!h) return null;
+            const s = gzMin(h[0]);
+            let e = gzMin(h[1]);
+            if (e <= s) e += 1440;
+            return [s, e];
+        }
+        function gzOkna(iso, g) {
+            const d = gzParse(iso);
+            const poprz = gzIso(new Date(d.getFullYear(), d.getMonth(), d.getDate() - 1));
+            const t = gzTyp(iso, g), tp = gzTyp(poprz, g);
+            const bufor = g.bufor, sen = g.sen * 60;
+            const zajete = [];
+            if (t && t !== 'w') {
+                const p = gzPrzedzial(t, g);
+                if (p) zajete.push([p[0] - bufor, Math.min(p[1] + bufor, 1440)]);
+            }
+            if (tp && tp !== 'w') {
+                const p = gzPrzedzial(tp, g);
+                if (p && p[1] > 1440) zajete.push([0, (p[1] - 1440) + (tp === 'n' ? sen : bufor)]);
+            }
+            let wolne = [[360, 1320]];
+            zajete.forEach(z => {
+                const nowe = [];
+                wolne.forEach(w => {
+                    if (z[1] <= w[0] || z[0] >= w[1]) { nowe.push(w); return; }
+                    if (z[0] > w[0]) nowe.push([w[0], z[0]]);
+                    if (z[1] < w[1]) nowe.push([z[1], w[1]]);
+                });
+                wolne = nowe;
+            });
+            return wolne.filter(w => w[1] - w[0] >= g.dlTr);
+        }
+        function gzPropozycja(okna, g) {
+            if (!okna.length) return null;
+            const w = okna.slice().sort((a, b) => (b[1] - b[0]) - (a[1] - a[0]))[0];
+            const luz = (w[1] - w[0]) - g.dlTr;
+            return gzGodz(w[0] + Math.round(luz / 3 / 15) * 15);
+        }
+        function gzOpisZmiany(typ, g) {
+            if (!typ) return '';
+            if (typ === 'w') return GZ_NAZWY.w;
+            const h = g.godz && g.godz[typ];
+            return GZ_NAZWY[typ] + (h ? ' ' + h[0] + '–' + h[1] : '');
+        }
+        function gzOpisDaty(d) {
+            const n = GZ_DNI_DLUGIE[d.getDay()];
+            return n.charAt(0).toUpperCase() + n.slice(1) + ', ' + d.getDate() + ' ' + GZ_MIESIACE_DOP[d.getMonth()];
+        }
+        function gzOknaTekst(okna) { return okna.map(w => gzGodz(w[0]) + '–' + gzGodz(w[1])).join(', '); }
+        
+        function gzIdzDoGrafiku() { zmienZakladke('grafik', document.querySelector('.nav-item[onclick*=grafik]')); }
+        
+        function gzRenderKartaDzis() {
+            const el = document.getElementById('grafik-dzis-karta');
+            if (!el) return;
+            const g = gzPobierz();
+            if (!g) {
+                if (bezpiecznyOdczytStorage('grafik_ukryj_zachete', false)) { el.innerHTML = ''; return; }
+                el.innerHTML = `<div class="gz-zacheta" onclick="gzIdzDoGrafiku()"><div style="flex:1;min-width:0;"><b>📅 Dodaj swój grafik pracy</b><div style="font-size:0.75rem;color:var(--text-muted);margin-top:2px;">Zobacz wolne okna na trening.</div></div><button class="gz-x" onclick="event.stopPropagation(); gzUkryjZachete()" aria-label="Ukryj">✕</button></div>`;
+                return;
+            }
+            const iso = gzIso(new Date());
+            const typ = gzTyp(iso, g);
+            const okna = gzOkna(iso, g);
+            const sug = gzPropozycja(okna, g);
+            const plan = g.plan[iso];
+            const klasa = typ ? 'gz-' + typ : 'gz-w';
+            let linia2;
+            if (plan) linia2 = '✅ Trening o ' + plan + '.';
+            else if (okna.length) linia2 = 'Wolne: ' + gzOknaTekst(okna) + ' · trening ok. ' + sug;
+            else linia2 = 'Brak wolnego okna na trening.';
+            el.innerHTML = `<div class="gz-dzis ${klasa}" onclick="gzIdzDoGrafiku()"><div style="flex:1;min-width:0;"><b>Dziś: ${gzOpisZmiany(typ, g)}</b><div style="font-size:0.78rem;margin-top:2px;color:var(--text-main);">${linia2}</div></div><span style="font-size:1rem;">➔</span></div>`;
+        }
+        function gzUkryjZachete() {
+            bezpiecznyZapisStorage('grafik_ukryj_zachete', true);
+            gzRenderKartaDzis();
+        }
+        
+        function gzRenderGrafik() {
+            const g = gzPobierz();
+            if (!gzWybrany) gzWybrany = gzIso(new Date());
+            if (!gzMiesiac) { const t = new Date(); gzMiesiac = { r: t.getFullYear(), m: t.getMonth() }; }
+            if (!g) { gzPokazUstawienia(); return; }
+            document.getElementById('gz-widok-ustawienia').style.display = 'none';
+            document.getElementById('gz-widok-kalendarz').style.display = 'block';
+            gzRenderSiatka(g);
+            gzRenderSzczegoly(g);
+        }
+        function gzZmienMiesiac(delta) {
+            let m = gzMiesiac.m + delta, r = gzMiesiac.r;
+            if (m < 0) { m = 11; r--; } else if (m > 11) { m = 0; r++; }
+            gzMiesiac = { r: r, m: m };
+            const g = gzPobierz();
+            if (g) gzRenderSiatka(g);
+        }
+        function gzRenderSiatka(g) {
+            document.getElementById('gz-miesiac-tytul').textContent = GZ_MIESIACE[gzMiesiac.m] + ' ' + gzMiesiac.r;
+            const dni = new Date(gzMiesiac.r, gzMiesiac.m + 1, 0).getDate();
+            const pierwsze = (new Date(gzMiesiac.r, gzMiesiac.m, 1).getDay() + 6) % 7;
+            const dzis = gzIso(new Date());
+            let h = '';
+            for (let i = 0; i < pierwsze; i++) h += '<div></div>';
+            for (let d = 1; d <= dni; d++) {
+                const iso = gzMiesiac.r + '-' + String(gzMiesiac.m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+                const typ = gzTyp(iso, g) || 'w';
+                const kl = 'gz-dzien gz-' + typ + (iso === dzis ? ' gz-dzis-obw' : '') + (iso === gzWybrany ? ' gz-wybrany' : '');
+                h += `<div class="${kl}" onclick="gzWybierzDzien('${iso}')">${d}<i class="gz-kropka" style="${g.plan[iso] ? '' : 'visibility:hidden;'}"></i></div>`;
+            }
+            document.getElementById('gz-siatka').innerHTML = h;
+        }
+        function gzWybierzDzien(iso) {
+            gzWybrany = iso;
+            const g = gzPobierz();
+            if (!g) return;
+            gzRenderSiatka(g);
+            gzRenderSzczegoly(g);
+        }
+        function gzRenderSzczegoly(g) {
+            const el = document.getElementById('gz-szczegoly');
+            const iso = gzWybrany;
+            const typ = gzTyp(iso, g) || 'w';
+            const okna = gzOkna(iso, g);
+            const sug = gzPropozycja(okna, g);
+            const plan = g.plan[iso];
+            const nadp = g.nadpisania[iso] || '';
+            let h = `<div class="gz-wiersz-gora"><b>${gzOpisDaty(gzParse(iso))}</b><span class="gz-pigulka gz-${typ}">${gzOpisZmiany(typ, g)}</span></div>`;
+            h += `<div class="gz-okna">${okna.length ? 'Wolne okna: <b>' + gzOknaTekst(okna) + '</b>' : 'Brak wolnego okna na trening.'}</div>`;
+    h += `<label>Godzina treningu:</label><input type="time" id="gz-plan-godz" value="${plan || sug || '18:00'}"><div class="gz-wiersz"><button onclick="gzZapiszPlan()">${plan ? '💾 Zmień godzinę' : '🏋️ Zaplanuj trening'}</button>${plan ? '<button class="gz-x2" onclick="gzUsunPlan()" aria-label="Usuń plan treningu">✕</button>' : ''}</div>`;
+            h += `<select id="gz-nadpisz" onchange="gzNadpiszDzien(this.value)"><option value="">Zmiana: zgodnie z grafikiem</option>`;
+            ['r', 'p', 'n', 'd', 'w'].forEach(k => { h += `<option value="${k}"${nadp === k ? ' selected' : ''}>Zmiana: ${GZ_NAZWY[k]}</option>`; });
+            h += `</select>`;
+            el.innerHTML = h;
+        }
+        function gzZapiszPlan() {
+            const g = gzPobierz(); if (!g) return;
+            const v = document.getElementById('gz-plan-godz').value;
+            if (!v) { showNotification('⚠️ Wybierz godzinę treningu.'); return; }
+            g.plan[gzWybrany] = v;
+            gzZapisz(g);
+            gzRenderSiatka(g); gzRenderSzczegoly(g); gzRenderKartaDzis();
+            showNotification('✅ Trening zaplanowany na ' + v + '.');
+        }
+        function gzUsunPlan() {
+            const g = gzPobierz(); if (!g) return;
+            delete g.plan[gzWybrany];
+            gzZapisz(g);
+            gzRenderSiatka(g); gzRenderSzczegoly(g); gzRenderKartaDzis();
+        }
+        function gzNadpiszDzien(wartosc) {
+            const g = gzPobierz(); if (!g) return;
+            if (wartosc) g.nadpisania[gzWybrany] = wartosc; else delete g.nadpisania[gzWybrany];
+            gzZapisz(g);
+            gzRenderSiatka(g); gzRenderSzczegoly(g); gzRenderKartaDzis();
+        }
+        
+        function gzPokazUstawienia() {
+            const g = gzPobierz();
+            document.getElementById('gz-widok-kalendarz').style.display = 'none';
+            document.getElementById('gz-widok-ustawienia').style.display = 'block';
+            document.getElementById('gz-btn-anuluj').style.display = g ? 'flex' : 'none';
+            document.getElementById('gz-btn-usun').style.display = g ? 'flex' : 'none';
+            const godz = (g && g.godz) || GZ_GODZ_DOMYSLNE;
+            let h = '';
+            ['r', 'p', 'n', 'd'].forEach(k => {
+                h += `<div style="display:flex;align-items:center;gap:8px;"><span style="width:90px;font-size:0.85rem;color:var(--text-muted);">${GZ_NAZWY[k]}</span><input type="time" id="gz-h-${k}-0" value="${godz[k][0]}" style="margin-bottom:8px;"><input type="time" id="gz-h-${k}-1" value="${godz[k][1]}" style="margin-bottom:8px;"></div>`;
+            });
+            document.getElementById('gz-godz-box').innerHTML = h;
+            document.getElementById('gz-system').value = g ? g.system : '';
+            document.getElementById('gz-start').value = g ? g.start : gzIso(new Date());
+            document.getElementById('gz-cykl').value = g && g.system === 'wlasny' && g.cykl ? g.cykl.toUpperCase().split('').join(' ') : '';
+            document.getElementById('gz-dltr').value = g ? g.dlTr : 75;
+            document.getElementById('gz-bufor').value = g ? g.bufor : 60;
+            document.getElementById('gz-sen').value = g ? g.sen : 7;
+            gzOdswiezUstawieniaUI(false);
+        }
+        function gzOdswiezUstawieniaUI(ustawDomyslneGodziny) {
+            const sys = document.getElementById('gz-system').value;
+            document.getElementById('gz-cykl-box').style.display = sys === 'wlasny' ? 'block' : 'none';
+            const tyg = sys && GZ_SYSTEMY[sys] && GZ_SYSTEMY[sys].tyg;
+            document.getElementById('gz-start-label').textContent = tyg ? 'Dowolny dzień pierwszego tygodnia cyklu:' : 'Pierwszy dzień cyklu:';
+            if (ustawDomyslneGodziny && sys === 'd12') {
+                document.getElementById('gz-h-d-0').value = '06:00'; document.getElementById('gz-h-d-1').value = '18:00';
+                document.getElementById('gz-h-n-0').value = '18:00'; document.getElementById('gz-h-n-1').value = '06:00';
+            }
+        }
+        function gzZmienSystemUI() { gzOdswiezUstawieniaUI(true); }
+        function gzParsujCykl(txt) {
+            const c = String(txt || '').toUpperCase().replace(/[\s,;]+/g, '');
+            if (!/^[RPNDW]{2,60}$/.test(c)) return null;
+            return c.toLowerCase();
+        }
+        function gzLiczba(id, min, max, domyslna) {
+            const v = parseFloat(document.getElementById(id).value);
+            if (Number.isNaN(v)) return domyslna;
+            return Math.min(max, Math.max(min, v));
+        }
+        function gzZapiszUstawienia() {
+            const sys = document.getElementById('gz-system').value;
+            if (!sys) { showNotification('⚠️ Wybierz system pracy.'); return; }
+            const startVal = document.getElementById('gz-start').value;
+            if (!startVal) { showNotification('⚠️ Wybierz datę startu cyklu.'); return; }
+            let cykl = null;
+            if (sys === 'wlasny') {
+                cykl = gzParsujCykl(document.getElementById('gz-cykl').value);
+                if (!cykl) { showNotification('⚠️ Wpisz cykl, np. R R P P N N W W.', 4500); return; }
+            }
+            let start = startVal;
+            if (GZ_SYSTEMY[sys].tyg) start = gzIso(gzPoniedzialek(gzParse(startVal)));
+            const godz = {};
+            ['r', 'p', 'n', 'd'].forEach(k => {
+                godz[k] = [document.getElementById('gz-h-' + k + '-0').value || GZ_GODZ_DOMYSLNE[k][0], document.getElementById('gz-h-' + k + '-1').value || GZ_GODZ_DOMYSLNE[k][1]];
+            });
+            const stary = gzPobierz() || {};
+            const g = {
+                system: sys, start: start, cykl: cykl, godz: godz,
+                dlTr: gzLiczba('gz-dltr', 20, 240, 75), bufor: gzLiczba('gz-bufor', 0, 240, 60), sen: gzLiczba('gz-sen', 0, 12, 7),
+                nadpisania: stary.nadpisania || {}, plan: stary.plan || {}
+            };
+            gzZapisz(g);
+            showNotification('✅ Grafik zapisany.');
+            gzRenderGrafik();
+            gzRenderKartaDzis();
+        }
+        function gzAnulujUstawienia() { gzRenderGrafik(); }
+        function gzUsunGrafik() {
+            showConfirmModal('Usunąć grafik pracy z tego urządzenia?', (potwierdzono) => {
+                if (!potwierdzono) return;
+                gzZapisz({ usuniety: true });
+                gzWybrany = null;
+                gzRenderKartaDzis();
+                gzRenderGrafik();
+            });
+        }
+        
+        // --- SYNCHRONIZACJA (Supabase, tabela public.grafik, jeden wiersz na użytkownika) ---
+        let gzKolejka = Promise.resolve();
+        let gzOstatniSync = 0;
+        let gzBladPokazany = false;
+        function gzCzas(g) { const t = g && g.zmieniono ? Date.parse(g.zmieniono) : 0; return Number.isNaN(t) ? 0 : t; }
+        function gzSyncBlad(e) {
+            console.warn('Synchronizacja grafiku nie powiodła się:', e);
+            if (!gzBladPokazany) {
+                gzBladPokazany = true;
+                showNotification('⚠️ Grafik zapisany tylko na tym urządzeniu (brak synchronizacji).', 4500);
+            }
+        }
+        function gzKolejkujWysylke() {
+    if (isDemoMode) return;
+            // Wysyłamy zawsze najnowszy stan lokalny (także znacznik usunięcia), jedno żądanie po drugim
+            gzKolejka = gzKolejka.then(async () => {
+                if (!zalogowanyUzytkownik || !zalogowanyUzytkownik.id) return;
+                const dane = bezpiecznyOdczytStorage('grafik', null);
+                if (!dane || typeof dane !== 'object') return;
+                const res = await supabaseClient.from('grafik').upsert(
+                    { user_id: zalogowanyUzytkownik.id, dane: dane, updated_at: new Date().toISOString() },
+                    { onConflict: 'user_id' }
+                );
+                if (res.error) throw res.error;
+            }).catch(gzSyncBlad);
+        }
+        function gzOdswiezWidoki() {
+            gzRenderKartaDzis();
+            const tab = document.getElementById('tab-grafik');
+            if (!tab || !tab.classList.contains('active')) return;
+            const edytujeUstawienia = document.getElementById('gz-widok-ustawienia').style.display === 'block'
+                && document.getElementById('gz-btn-anuluj').style.display === 'flex';
+            if (!edytujeUstawienia) gzRenderGrafik();
+        }
+        async function gzSyncPobierz(wymus) {
+    if (isDemoMode) return;
+            if (!zalogowanyUzytkownik || !zalogowanyUzytkownik.id) return;
+            const teraz = Date.now();
+            if (!wymus && teraz - gzOstatniSync < 30000) return;
+            gzOstatniSync = teraz;
+            try {
+                const { data, error } = await supabaseClient.from('grafik').select('dane').eq('user_id', zalogowanyUzytkownik.id).maybeSingle();
+                if (error) throw error;
+                const lokalny = bezpiecznyOdczytStorage('grafik', null);
+                if (!data) {
+                    // Pierwsza synchronizacja: wyślij grafik z tego urządzenia do bazy
+                    if (lokalny && typeof lokalny === 'object' && lokalny.system) {
+                        if (!lokalny.zmieniono) { lokalny.zmieniono = new Date().toISOString(); bezpiecznyZapisStorage('grafik', lokalny); }
+                        gzKolejkujWysylke();
+                    }
+                    return;
+                }
+                const zdalny = data.dane || {};
+                const cz = gzCzas(zdalny), cl = gzCzas(lokalny);
+                if (cz > cl) {
+                    bezpiecznyZapisStorage('grafik', zdalny);
+                    gzOdswiezWidoki();
+                } else if (cl > cz) {
+                    gzKolejkujWysylke();
+                }
+            } catch (e) { gzSyncBlad(e); }
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') gzSyncPobierz(false);
+        });
+        
+        // ===== GRAFIK END =====
     </script>
 </body>
 </html>
