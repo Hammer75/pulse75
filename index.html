@@ -85,6 +85,15 @@
                 <input type="password" id="reg-password" placeholder="Minimum 8 znaków" minlength="8" required>
                 <span style="font-size: 0.75rem; color: var(--text-muted); text-align: left; margin-top: -8px; margin-bottom: 12px; display: block;">Wymagane minimum 8 znaków</span>
 
+                <label style="display:flex; gap:8px; align-items:flex-start; font-size:0.8rem; color:var(--text-muted); margin:4px 0 8px; text-align:left;">
+                    <input type="checkbox" id="reg-regulamin" required style="width:auto; margin:3px 0 0;">
+                    <span>Akceptuję <a href="privacy.html" target="_blank" style="color:var(--primary);">politykę prywatności</a>.</span>
+                </label>
+                <label style="display:flex; gap:8px; align-items:flex-start; font-size:0.8rem; color:var(--text-muted); margin:0 0 8px; text-align:left;">
+                    <input type="checkbox" id="reg-zgoda-zdrowie" required style="width:auto; margin:3px 0 0;">
+                    <span>Zgadzam się na przetwarzanie danych o wadze, treningach i grafiku pracy w celu prowadzenia dziennika. Zgodę mogę wycofać, usuwając konto.</span>
+                </label>
+
                 <button type="submit" id="btn-submit-register" style="margin-top: 10px;">Załóż konto</button>
             </form>
         </div>
@@ -99,6 +108,10 @@
         function nickNaEmail(nick) { return nick.toLowerCase() + EMAIL_DOMAIN; }
 
         document.addEventListener('DOMContentLoaded', async () => {
+            if (new URLSearchParams(window.location.search).get('konto') === 'usuniete') {
+                showNotification('Konto zostało usunięte. Dziękujemy za korzystanie z PULSE 75.', 5000);
+                history.replaceState(null, '', 'index.html');
+            }
             try {
                 // sprzątanie po starym mechanizmie logowania
                 localStorage.removeItem('pulse75_user');
