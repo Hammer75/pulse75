@@ -2450,7 +2450,7 @@
             const nadp = g.nadpisania[iso] || '';
             let h = `<div class="gz-wiersz-gora"><b>${gzOpisDaty(gzParse(iso))}</b><span class="gz-pigulka gz-${typ}">${gzOpisZmiany(typ, g)}</span></div>`;
             h += `<div class="gz-okna">${okna.length ? 'Wolne okna: <b>' + gzOknaTekst(okna) + '</b>' : 'Brak wolnego okna na trening.'}</div>`;
-    h += `<label>Godzina treningu:</label><input type="time" id="gz-plan-godz" value="${plan || sug || '18:00'}"><div class="gz-wiersz"><button onclick="gzZapiszPlan()">${plan ? '💾 Zmień godzinę' : '🏋️ Zaplanuj trening'}</button>${plan ? '<button class="gz-x2" onclick="gzUsunPlan()" aria-label="Usuń plan treningu">✕</button>' : ''}</div>`;
+    h += `<label>Godzina treningu:</label><input type="time" id="gz-plan-godz" value="${plan || sug || '18:00'}"><div class="gz-wiersz"><button onclick="gzZapiszPlan()">${plan ? '💾 Zmień godzinę' : '🏋️ Zaplanuj trening'}</button>${plan ? '<button class="gz-x2" onclick="gzUsunPlanZPotwierdzeniem()" aria-label="Usuń zaplanowany trening" title="Usuń zaplanowany trening">🗑️</button>' : ''}</div>`;
             h += `<select id="gz-nadpisz" onchange="gzNadpiszDzien(this.value)"><option value="">Zmiana: zgodnie z grafikiem</option>`;
             ['r', 'p', 'n', 'd', 'w'].forEach(k => { h += `<option value="${k}"${nadp === k ? ' selected' : ''}>Zmiana: ${GZ_NAZWY[k]}</option>`; });
             h += `</select>`;
@@ -2464,6 +2464,11 @@
             gzZapisz(g);
             gzRenderSiatka(g); gzRenderSzczegoly(g); gzRenderKartaDzis();
             showNotification('✅ Trening zaplanowany na ' + v + '.');
+        }
+        function gzUsunPlanZPotwierdzeniem() {
+            showConfirmModal('Usunąć zaplanowany trening z tego dnia?', (potwierdzono) => {
+                if (potwierdzono) gzUsunPlan();
+            });
         }
         function gzUsunPlan() {
             const g = gzPobierz(); if (!g) return;

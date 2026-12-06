@@ -607,7 +607,7 @@
                         • <b>✉️ Zgłoś błąd / Kontakt:</b> Otwiera domyślny program pocztowy w celu szybkiego zgłoszenia uwagi lub błędu bezpośrednio do twórcy.
                         </p>
 
-                        <p><b>🗑️ Dane i konto:</b> w panelu bocznym przycisk „Dane i konto” otwiera okno, w którym pobierzesz eksport wszystkich swoich danych (plik JSON) lub usuniesz konto. Usunięcie jest nieodwracalne i wymaga wpisania nicku.</p>
+                        <p><b>🗑️ Dane i konto:</b> w panelu bocznym przycisk „Dane i konto” otwiera okno, w którym możesz pobrać eksport wszystkich swoich danych (plik JSON) oraz usunąć konto. Usunięcie jest nieodwracalne i wymaga wpisania nicku.</p>
                         <h3 style="color: var(--primary); font-size: 1.05rem; margin-top: 20px;">1. 📊 Historia (Rejestracja i Historia Dnia)</h3>
                         <p>Główny ekran roboczy służący do dodawania nowych serii treningowych oraz przeglądania i modyfikowania wpisów z dowolnego dnia. Każda kategoria ma stały kolor, dzięki czemu partie łatwo odróżnić.</p>
                         <p>
@@ -2898,7 +2898,7 @@ function gzPobierz() {
             const nadp = g.nadpisania[iso] || '';
             let h = `<div class="gz-wiersz-gora"><b>${gzOpisDaty(gzParse(iso))}</b><span class="gz-pigulka gz-${typ}">${gzOpisZmiany(typ, g)}</span></div>`;
             h += `<div class="gz-okna">${okna.length ? 'Wolne okna: <b>' + gzOknaTekst(okna) + '</b>' : 'Brak wolnego okna na trening.'}</div>`;
-    h += `<label>Godzina treningu:</label><input type="time" id="gz-plan-godz" value="${plan || sug || '18:00'}"><div class="gz-wiersz"><button onclick="gzZapiszPlan()">${plan ? '💾 Zmień godzinę' : '🏋️ Zaplanuj trening'}</button>${plan ? '<button class="gz-x2" onclick="gzUsunPlan()" aria-label="Usuń plan treningu">✕</button>' : ''}</div>`;
+    h += `<label>Godzina treningu:</label><input type="time" id="gz-plan-godz" value="${plan || sug || '18:00'}"><div class="gz-wiersz"><button onclick="gzZapiszPlan()">${plan ? '💾 Zmień godzinę' : '🏋️ Zaplanuj trening'}</button>${plan ? '<button class="gz-x2" onclick="gzUsunPlanZPotwierdzeniem()" aria-label="Usuń zaplanowany trening" title="Usuń zaplanowany trening">🗑️</button>' : ''}</div>`;
             h += `<select id="gz-nadpisz" onchange="gzNadpiszDzien(this.value)"><option value="">Zmiana: zgodnie z grafikiem</option>`;
             ['r', 'p', 'n', 'd', 'w'].forEach(k => { h += `<option value="${k}"${nadp === k ? ' selected' : ''}>Zmiana: ${GZ_NAZWY[k]}</option>`; });
             h += `</select>`;
@@ -2912,6 +2912,11 @@ function gzPobierz() {
             gzZapisz(g);
             gzRenderSiatka(g); gzRenderSzczegoly(g); gzRenderKartaDzis();
             showNotification('✅ Trening zaplanowany na ' + v + '.');
+        }
+        function gzUsunPlanZPotwierdzeniem() {
+            showConfirmModal('Usunąć zaplanowany trening z tego dnia?', (potwierdzono) => {
+                if (potwierdzono) gzUsunPlan();
+            });
         }
         function gzUsunPlan() {
             const g = gzPobierz(); if (!g) return;
